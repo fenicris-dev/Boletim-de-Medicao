@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAT Modular - Boletim de Medição de Serviços Técnicos</title>
+<style>
+    :root {
+        --primary: #1a365d;
+        --primary-light: #2b6cb0;
+        --accent: #3182ce;
+        --text-main: #2d3748;
+        --bg-main: #f7fafc;
+        --bg-card: #ffffff;
+        --border: #e2e8f0;
+        --green: #276749;
+        --red: #9b2c2c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg-main); color: var(--text-main); padding: 20px; line-height: 1.5; }
+    .container { max-width: 1300px; margin: 0 auto; }
+    header { background: var(--primary); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+    header h1 { font-size: 22px; text-transform: uppercase; }
+    header p { color: #90cdf4; font-size: 13px; margin-top: 5px; }
+    .version-tag { display:inline-block; background:rgba(255,255,255,0.15); padding:2px 8px; border-radius:10px; font-size:11px; margin-left:8px; text-transform:none; }
+
+    .grid-layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 1000px) { .grid-layout { grid-template-columns: 480px 1fr; } }
+
+    .card { background: var(--bg-card); padding: 18px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 18px; }
+    .card h2 { font-size: 15px; color: var(--primary); text-transform: uppercase; margin-bottom: 12px; border-left: 4px solid var(--accent); padding-left: 8px; }
+    .card h3 { font-size: 13px; color: var(--primary-light); margin: 10px 0 6px 0; }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #4a5568; }
+    .form-group input, .form-group textarea, .form-group select {
+        width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; color: var(--text-main);
+    }
+    .form-group textarea { resize: vertical; height: 60px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .row-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+
+    .btn { background: var(--primary-light); color: white; border: none; padding: 9px 14px; font-size: 13px; font-weight: bold; border-radius: 4px; cursor: pointer; width: 100%; text-transform: uppercase; }
+    .btn:hover { background: var(--primary); }
+    .btn-danger { background: #e53e3e; } .btn-danger:hover { background: #9b2c2c; }
+    .btn-secondary { background: #718096; } .btn-secondary:hover { background: #4a5568; }
+    .btn-small { width: auto; padding: 5px 10px; font-size: 11px; text-transform: none; }
+    .btn-add { background: var(--green); } .btn-add:hover { background: #22543d; }
+
+    .list-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border:1px solid var(--border); border-radius:4px; margin-bottom:6px; font-size:12px; background:#fbfcfd; }
+    .list-item .info { flex:1; }
+    .list-item .actions { display:flex; gap:4px; }
+    .tag { display:inline-block; background:var(--bg-main); border:1px solid var(--border); border-radius:3px; padding:1px 6px; font-size:10px; color:#4a5568; margin-left:4px; }
+
+    .etapa-card { border: 1px dashed #a0aec0; padding: 14px; border-radius: 6px; margin-bottom: 14px; background: #fbfcfd; }
+    .etapa-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .etapa-header .actions button { margin-left: 4px; }
+    .etapa-item-row { display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:4px; }
+    .colab-check { display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:4px; }
+    .colab-check input[type=number] { width: 90px; padding:4px; }
+    .etapa-resumo { margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:12px; }
+    .etapa-resumo div { display:flex; justify-content:space-between; margin-bottom:2px; }
+    .margem-pos { color: var(--green); font-weight:bold; }
+    .margem-neg { color: var(--red); font-weight:bold; }
+
+    #preview-area { background: white; padding: 40px; border-radius: 4px; border: 1px solid #cbd5e0; }
+    .preview-header { background: var(--primary); color: white; padding: 20px; margin: -40px -40px 30px -40px; }
+    .preview-title { font-size: 19px; text-transform: uppercase; font-weight: bold; }
+    .preview-section { font-weight: bold; color: var(--primary); border-left: 4px solid var(--accent); padding-left: 8px; margin: 22px 0 10px 0; text-transform: uppercase; font-size: 13px; }
+    .preview-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .preview-table th { background-color: var(--primary-light); color: white; text-align: left; padding: 8px; font-size: 12px; }
+    .preview-table td { padding: 8px; border: 1px solid var(--border); font-size: 12px; vertical-align: top; }
+    .preview-table tr:nth-child(even) td { background-color: #f7fafc; }
+    .total-box { background-color: #edf2f7; border: 1px solid #cbd5e0; padding: 15px; margin-top: 12px; border-radius: 4px; font-weight: bold; }
+    .total-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .total-final { color: var(--primary-light); border-top: 1px solid #cbd5e0; padding-top: 5px; font-size: 15px; }
+    .signatures { margin-top: 50px; display: flex; justify-content: space-between; }
+    .sig-block { width: 45%; text-align: center; font-size: 12px; }
+
+    #painel-interno { background:#fffaf0; border:1px solid #f6ad55; }
+    #painel-interno h2 { color:#9c4221; border-left-color:#dd6b20; }
+    .lock-note { font-size: 11px; color:#9c4221; margin-bottom:10px; font-style:italic; }
+
+    .export-bar { position: sticky; top: 10px; z-index: 50; background: var(--green); border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; display:flex; justify-content:space-between; align-items:center; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    .export-bar button { background:white; color:var(--green); font-weight:bold; border:none; padding:8px 16px; border-radius:4px; cursor:pointer; text-transform:uppercase; font-size:13px; }
+    .export-bar span { color:white; font-size:11px; }
+
+    .ponto-row { display:grid; grid-template-columns: 1.4fr 1fr; gap:6px; border:1px solid var(--border); border-radius:4px; padding:8px; margin-bottom:8px; background:#fbfcfd; font-size:12px; }
+    .ponto-row input, .ponto-row select { padding:5px; font-size:12px; border:1px solid var(--border); border-radius:3px; }
+    .insumo-row { display:grid; grid-template-columns: 2fr 1.2fr 0.8fr 0.9fr auto auto; gap:6px; align-items:center; border:1px solid var(--border); border-radius:4px; padding:6px 8px; margin-bottom:6px; background:#fbfcfd; }
+    .insumo-row input, .insumo-row select { padding:5px; font-size:11px; border:1px solid var(--border); border-radius:3px; width:100%; }
+    .insumo-row label { display:flex; align-items:center; gap:3px; font-size:9px; white-space:nowrap; }
+    .ponto-extra { grid-column: 1 / -1; display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:4px; }
+    .ponto-extra textarea { grid-column: 1 / -1; height:40px; font-size:12px; padding:5px; }
+    .ponto-remove { grid-column: 1 / -1; text-align:right; }
+    .badge-status { padding:2px 8px; border-radius:10px; font-size:10px; font-weight:bold; text-transform:uppercase; }
+    .badge-concluido { background:#c6f6d5; color:var(--green); }
+    .badge-pendente { background:#fed7d7; color:var(--red); }
+    .resumo-pontos { display:flex; gap:16px; background:#edf2f7; border:1px solid #cbd5e0; border-radius:4px; padding:10px 15px; margin:10px 0; font-size:13px; }
+    .resumo-pontos strong { display:block; font-size:17px; }
+
+    .nav-bar { position: sticky; top: 66px; z-index: 49; background: white; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; margin-bottom: 16px; display:flex; flex-wrap:wrap; gap:6px; }
+    .nav-bar a { font-size: 11px; color: var(--primary-light); text-decoration:none; background:var(--bg-main); padding:4px 8px; border-radius:3px; font-weight:bold; }
+    .nav-bar a:hover { background: var(--primary-light); color:white; }
+
+    .banner-emitido { background:#742a2a; color:white; padding:10px 14px; border-radius:6px; margin-bottom:16px; font-size:13px; display:none; align-items:center; justify-content:space-between; }
+    .banner-emitido button { background:white; color:#742a2a; border:none; padding:6px 12px; border-radius:4px; font-weight:bold; cursor:pointer; text-transform:uppercase; font-size:11px; }
+
+    .alerta-divergencia { background:#fefcbf; border:1px solid #d69e2e; color:#744210; padding:8px 10px; border-radius:4px; font-size:12px; margin-bottom:10px; display:none; }
+    .alerta-ok { background:#c6f6d5; border:1px solid #38a169; color:#22543d; padding:8px 10px; border-radius:4px; font-size:12px; margin-bottom:10px; }
+
+    .badge-execucao { padding:2px 8px; border-radius:10px; font-size:10px; font-weight:bold; text-transform:uppercase; margin-left:6px; }
+    .badge-nao-iniciada { background:#e2e8f0; color:#4a5568; }
+    .badge-em-andamento { background:#feebc8; color:#9c4221; }
+    .badge-concluida { background:#c6f6d5; color:var(--green); }
+
+    input:disabled, select:disabled, textarea:disabled { background:#f1f1f1; color:#718096; cursor:not-allowed; }
+    .preview-footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 10px; color: #718096; text-align:center; }
+
+    .rat-item { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px; border:1px solid var(--border); border-radius:4px; margin-bottom:6px; font-size:12px; background:#fbfcfd; }
+    .rat-item.ativo { border-color: var(--green); background:#f0fff4; }
+    .rat-item .info strong { display:block; }
+    .rat-item .actions { display:flex; gap:4px; flex-shrink:0; }
+    .tag-atual { background: var(--green); color:white; padding:1px 6px; border-radius:3px; font-size:9px; margin-left:6px; }
+
+    @media print {
+        .preview-table tr { page-break-inside: avoid; break-inside: avoid; }
+        .preview-section { page-break-after: avoid; break-after: avoid; }
+        .total-box, .signatures, .resumo-pontos, .preview-footer { page-break-inside: avoid; break-inside: avoid; }
+    }
+
+    .login-overlay { position: fixed; inset: 0; background: rgba(26,54,93,0.92); display:flex; align-items:center; justify-content:center; z-index: 200; }
+    .login-box { background: white; border-radius: 8px; padding: 30px; width: 320px; max-width: 90vw; }
+    .login-box h2 { color: var(--primary); margin-bottom: 6px; }
+    .login-box p { font-size: 12px; color: #718096; margin-bottom: 16px; }
+    .login-erro { color: var(--red); font-size: 12px; margin-top: 8px; display:none; }
+
+    .sync-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#edf2f7; border:1px solid var(--border); border-radius:6px; padding:8px 12px; margin-bottom:16px; font-size:11px; flex-wrap:wrap; }
+    .sync-bar .status-online { color: var(--green); font-weight:bold; }
+    .sync-bar .status-offline { color: #a0aec0; font-weight:bold; }
+    .badge-papel { background: var(--primary); color:white; padding:2px 8px; border-radius:10px; font-size:10px; margin-left:6px; text-transform:uppercase; }
+    .badge-papel.viewer { background:#718096; }
+
+    @media print {
+        body { background: white; padding: 0; }
+        .no-print { display: none !important; }
+        .grid-layout { grid-template-columns: 1fr; }
+        #preview-area { border: none; padding: 0; }
+        .preview-header { margin: 0 0 30px 0; }
+    }
+</style>
+<!-- Firebase (modo compat, sem bundler) — só entra em ação se FIREBASE_CONFIG for preenchido no script principal -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<div class="login-overlay no-print" id="login-overlay" style="display:none;">
+    <div class="login-box">
+        <h2>RAT Modular</h2>
+        <p>Este documento está conectado a um Firebase protegido por login. Entre com seu e-mail e senha cadastrados.</p>
+        <div class="form-group"><label>E-mail</label><input type="email" id="login-email"></div>
+        <div class="form-group"><label>Senha</label><input type="password" id="login-senha"></div>
+        <button class="btn" onclick="fazerLogin()">Entrar</button>
+        <p class="login-erro" id="login-erro"></p>
+    </div>
+</div>
+
+<div class="container">
+    <header class="no-print">
+        <h1>RAT Modular <span class="version-tag">v1.7</span></h1>
+        <p>Boletim de Medição de Serviços Técnicos — modelo genérico (interfone, CFTV, alarme, incêndio). Etapas, insumos e colaboradores são configuráveis.</p>
+    </header>
+
+    <div class="sync-bar no-print" id="sync-bar" style="display:none;">
+        <span>
+            <span id="sync-status-texto">Offline</span>
+            <span id="badge-papel-usuario"></span>
+        </span>
+        <span>
+            <span id="sync-ultima">Nunca sincronizado</span>
+            <button class="btn btn-secondary btn-small" onclick="sincronizarComFirebase(true)">🔄 Sincronizar Agora</button>
+            <button class="btn btn-secondary btn-small" onclick="fazerLogout()">Sair</button>
+        </span>
+    </div>
+
+    <div class="export-bar no-print">
+        <span>Exportar o boletim: clique no botão e escolha "Salvar como PDF" na caixa de impressão do navegador.</span>
+        <button onclick="window.print()">📄 Exportar PDF do Boletim</button>
+    </div>
+
+    <div class="banner-emitido no-print" id="banner-emitido">
+        <span>🔒 Documento emitido em <strong id="banner-data-emissao"></strong> — Selo: <strong id="banner-hash"></strong> <span id="banner-integridade"></span></span>
+        <button onclick="reabrirDocumento()">Reabrir para Edição</button>
+    </div>
+
+    <div class="nav-bar no-print">
+        <a href="#card-meus-rats">Meus RATs</a>
+        <a href="#card-identificacao">Identificação</a>
+        <a href="#card-geral">Informações Gerais</a>
+        <a href="#card-config">Config. Geral</a>
+        <a href="#card-colaboradores">Colaboradores</a>
+        <a href="#card-catalogo">Catálogo</a>
+        <a href="#card-etapas">Etapas</a>
+        <a href="#card-pontos">Pontos</a>
+        <a href="#card-complementos">Complementos</a>
+        <a href="#card-parecer">Parecer</a>
+        <a href="#card-assinaturas">Assinaturas</a>
+        <a href="#card-acoes">Ações</a>
+    </div>
+
+    <div class="grid-layout">
+        <!-- COLUNA DE FORMULÁRIO -->
+        <div class="no-print">
+
+            <div class="card" id="card-meus-rats">
+                <h2>Meus RATs Salvos</h2>
+                <div class="resumo-pontos" id="indicadores-conteudo" style="flex-wrap:wrap;"></div>
+                <div class="form-group"><input type="text" id="busca-meus-rats" placeholder="Buscar por cliente ou nº do boletim..." oninput="renderListaRats()"></div>
+                <div id="lista-meus-rats"></div>
+                <button class="btn btn-add" onclick="novoRat()">+ Novo RAT em Branco</button>
+            </div>
+
+            <div class="card" id="card-identificacao">
+                <h2>Identificação do Documento</h2>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Nº do Boletim/RAT</label>
+                        <div style="display:flex; gap:4px;">
+                            <input type="text" id="inp-numboletim" placeholder="Ex: RAT-2026-014" oninput="atualizarIdentificacao()">
+                            <button class="btn btn-secondary btn-small" style="width:auto;" onclick="sugerirNumeroBoletimClique()">Sugerir</button>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Nº Contrato/OS</label><input type="text" id="inp-numcontrato" placeholder="Ex: OS-0087/2026" oninput="atualizarIdentificacao()"></div>
+                </div>
+                <div class="row-2">
+                    <div class="form-group"><label>Competência</label><input type="text" id="inp-competencia" placeholder="Ex: Julho/2026" oninput="atualizarIdentificacao()"></div>
+                    <div class="form-group"><label>Revisão</label><input type="text" id="inp-revisao" placeholder="Ex: Rev. 00" oninput="atualizarIdentificacao()"></div>
+                </div>
+            </div>
+
+            <div class="card" id="card-geral">
+                <h2>Informações Gerais da Obra/Serviço</h2>
+                <div class="form-group"><label>Técnico Responsável</label><input type="text" id="inp-tecnico" oninput="atualizarGeral()"></div>
+                <div class="form-group"><label>Cliente / Condomínio</label><input type="text" id="inp-cliente" oninput="atualizarGeral()"></div>
+                <div class="form-group"><label>Endereço Completo</label><input type="text" id="inp-endereco" oninput="atualizarGeral()"></div>
+                <div class="row-2">
+                    <div class="form-group"><label>Data Início</label><input type="text" id="inp-datainicio" oninput="atualizarGeral()"></div>
+                    <div class="form-group"><label>Data Fim</label><input type="text" id="inp-datafim" oninput="atualizarGeral()"></div>
+                </div>
+            </div>
+
+            <div class="card" id="card-config">
+                <h2>Configurações Gerais</h2>
+                <h3>Precificação</h3>
+                <div class="form-group">
+                    <label>Valor Mínimo de Diária Agendada (R$) — piso aplicado a toda etapa</label>
+                    <input type="number" id="inp-diaria-minima" oninput="atualizarConfigBase()">
+                </div>
+                <div class="form-group">
+                    <label>Alíquota de Imposto Estimada (%) — uso interno, não aparece no boletim do cliente</label>
+                    <input type="number" step="0.01" id="inp-aliquota-imposto" oninput="atualizarConfigBase()">
+                </div>
+                <h3>Dados da Empresa <span class="tag">rodapé do boletim, reutilizável</span></h3>
+                <div class="form-group"><label>Razão Social / Nome Fantasia</label><input type="text" id="inp-emp-razaosocial" oninput="atualizarEmpresa()"></div>
+                <div class="row-2">
+                    <div class="form-group"><label>CNPJ</label><input type="text" id="inp-emp-cnpj" placeholder="00.000.000/0000-00" oninput="atualizarEmpresa()"></div>
+                    <div class="form-group"><label>WhatsApp</label><input type="text" id="inp-emp-whatsapp" oninput="atualizarEmpresa()"></div>
+                </div>
+                <div class="form-group"><label>Instagram / Rede Social</label><input type="text" id="inp-emp-instagram" oninput="atualizarEmpresa()"></div>
+            </div>
+
+            <div class="card" id="card-colaboradores">
+                <h2>Cadastro de Colaboradores <span class="tag">reutilizável entre RATs</span></h2>
+                <div id="lista-colaboradores"></div>
+                <h3>Adicionar Colaborador</h3>
+                <div class="form-group"><label>Nome</label><input type="text" id="new-colab-nome"></div>
+                <div class="row-2">
+                    <div class="form-group">
+                        <label>Tipo</label>
+                        <select id="new-colab-tipo" onchange="toggleTipoColaborador()">
+                            <option value="diarista">Diarista</option>
+                            <option value="assalariado">Assalariado</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="grupo-valor-diarista">
+                        <label>Valor da Diária (R$)</label>
+                        <input type="number" id="new-colab-valordiaria">
+                    </div>
+                    <div class="form-group" id="grupo-valor-assalariado" style="display:none;">
+                        <label>Salário Mensal (R$) — vira diária ÷ 20</label>
+                        <input type="number" id="new-colab-salario">
+                    </div>
+                </div>
+                <button class="btn btn-add" onclick="adicionarColaborador()">+ Adicionar Colaborador</button>
+            </div>
+
+            <div class="card" id="card-catalogo">
+                <h2>Catálogo de Insumos <span class="tag">reutilizável entre RATs</span></h2>
+                <div id="lista-catalogo"></div>
+                <h3>Adicionar Insumo ao Catálogo</h3>
+                <div class="form-group"><label>Nome do Insumo</label><input type="text" id="new-ins-nome" placeholder="Ex: Câmera Intelbras VHD 1220"></div>
+                <div class="row-3">
+                    <div class="form-group">
+                        <label>Categoria</label>
+                        <input type="text" list="cat-list" id="new-ins-categoria" placeholder="CFTV, Alarme...">
+                        <datalist id="cat-list">
+                            <option value="Geral"><option value="Interfone"><option value="CFTV">
+                            <option value="Alarme de Intrusão"><option value="Detecção de Incêndio">
+                        </datalist>
+                    </div>
+                    <div class="form-group">
+                        <label>Unidade</label>
+                        <select id="new-ins-unidade"><option value="un">Unidade (un)</option><option value="m">Metro (m)</option></select>
+                    </div>
+                    <div class="form-group"><label>Valor (R$)</label><input type="number" id="new-ins-valor"></div>
+                </div>
+                <div class="form-group">
+                    <label style="display:flex; align-items:center; gap:6px; font-weight:normal;">
+                        <input type="checkbox" id="new-ins-contaponto" style="width:auto;"> Contabilizar como ponto físico (para conferência de quantitativos)
+                    </label>
+                </div>
+                <button class="btn btn-add" onclick="adicionarInsumo()">+ Adicionar Insumo</button>
+            </div>
+
+            <div class="card" id="card-etapas">
+                <h2>Etapas do Serviço</h2>
+                <h3>Adicionar a partir de Modelo <span class="tag">reutilizável entre RATs</span></h3>
+                <div class="row-2">
+                    <select id="sel-modelo-categoria" onchange="atualizarOpcoesModelo()"></select>
+                    <select id="sel-modelo-etapa"></select>
+                </div>
+                <button class="btn btn-add" onclick="adicionarEtapaDeModelo()" style="margin-bottom:10px;">+ Adicionar Etapa deste Modelo</button>
+                <button class="btn" style="background:#805ad5; margin-bottom:10px;" onclick="aplicarConjuntoCompleto()">⚡ Aplicar Conjunto Completo desta Categoria</button>
+                <div id="lista-modelos-etapas" style="margin-bottom:14px;"></div>
+                <div id="lista-etapas"></div>
+                <button class="btn btn-add" onclick="adicionarEtapa()">+ Adicionar Nova Etapa em Branco</button>
+            </div>
+
+            <div class="card" id="card-pontos">
+                <h2>Controle de Pontos Contratados <span class="tag">aparece no boletim</span></h2>
+                <h3>Gerar Pontos em Lote <span class="tag">ex: 20 fechaduras de uma vez</span></h3>
+                <div class="row-2">
+                    <div class="form-group"><label>Identificador Base</label><input type="text" id="lote-identificador" placeholder="Ex: Fechadura"></div>
+                    <div class="form-group"><label>Quantidade</label><input type="number" id="lote-quantidade" placeholder="Ex: 20"></div>
+                </div>
+                <div class="row-3">
+                    <div class="form-group"><label>Status Inicial</label><select id="lote-status"><option value="concluido">Concluído</option><option value="nao_concluido">Não Concluído</option></select></div>
+                    <div class="form-group"><label>Marca</label><input type="text" id="lote-marca"></div>
+                    <div class="form-group"><label>Modelo</label><input type="text" id="lote-modelo"></div>
+                </div>
+                <div class="form-group">
+                    <label>Fornecedor do Material</label>
+                    <select id="lote-fornecedor"><option value="contratada">Contratada</option><option value="contratante">Contratante</option><option value="ambos">Ambos</option></select>
+                </div>
+                <button class="btn btn-add" onclick="gerarPontosEmLote()" style="margin-bottom:14px;">+ Gerar Pontos em Lote</button>
+                <p style="font-size:11px;color:#718096;margin-bottom:14px;">Cada ponto gerado vem com Nº de Série em branco — esse é o único campo que você preenche manualmente depois, unidade por unidade.</p>
+
+                <div class="resumo-pontos" id="resumo-pontos-form"></div>
+                <div id="alerta-divergencia-form"></div>
+                <div id="lista-pontos"></div>
+                <button class="btn btn-add" onclick="adicionarPonto()">+ Adicionar Ponto Individual</button>
+            </div>
+
+            <div class="card" id="card-complementos">
+                <h2>Complementos Financeiros</h2>
+                <div class="form-group"><label>Sinal Antecipado (R$) — já pago pelo cliente</label><input type="number" id="inp-antecipado" oninput="atualizarComplementos()"></div>
+            </div>
+
+            <div class="card" id="card-parecer">
+                <h2>Parecer Técnico / Restrições</h2>
+                <div class="form-group"><textarea id="inp-parecer" oninput="atualizarParecer()"></textarea></div>
+            </div>
+
+            <div class="card" id="card-assinaturas">
+                <h2>Assinaturas Digitais <span class="tag">aparece no boletim</span></h2>
+                <p style="font-size:11px;color:#718096;margin-bottom:10px;">Assine com o dedo (celular/tablet) ou o mouse. Fica salvo neste documento e impresso no PDF.</p>
+                <div class="row-2">
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:bold;margin-bottom:4px;">Assinatura do Técnico</label>
+                        <canvas id="canvas-assinatura-tecnico" width="260" height="110" style="border:1px solid var(--border);border-radius:4px;background:white;touch-action:none;width:100%;"></canvas>
+                        <button class="btn btn-secondary btn-small" style="width:100%;margin-top:4px;" onclick="limparAssinatura('tecnico')">Limpar</button>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:12px;font-weight:bold;margin-bottom:4px;">Assinatura do Cliente</label>
+                        <canvas id="canvas-assinatura-cliente" width="260" height="110" style="border:1px solid var(--border);border-radius:4px;background:white;touch-action:none;width:100%;"></canvas>
+                        <button class="btn btn-secondary btn-small" style="width:100%;margin-top:4px;" onclick="limparAssinatura('cliente')">Limpar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="card-acoes">
+                <h2>Ações</h2>
+                <div class="row-2" style="margin-bottom:10px;">
+                    <button class="btn" id="btn-emitir" onclick="emitirDocumento()">🔒 Emitir Documento</button>
+                    <button class="btn btn-secondary" onclick="restaurarPadrao()">Resetar Documento</button>
+                </div>
+                <div class="row-2" style="margin-bottom:10px;">
+                    <button class="btn btn-secondary" onclick="exportarRatCompleto()">Exportar RAT Completo (JSON)</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('import-rat-file').click()">Importar RAT Completo (JSON)</button>
+                </div>
+                <input type="file" id="import-rat-file" accept=".json" style="display:none" onchange="importarRatCompleto(event)">
+                <div class="row-2" style="margin-bottom:10px;">
+                    <button class="btn btn-secondary" onclick="exportarCatalogos()">Exportar Catálogos (JSON)</button>
+                    <button class="btn btn-secondary" onclick="document.getElementById('import-file').click()">Importar Catálogos (JSON)</button>
+                </div>
+                <input type="file" id="import-file" accept=".json" style="display:none" onchange="importarCatalogos(event)">
+                <button class="btn btn-danger" onclick="excluirTudo()">🧹 Esvaziar Este Documento (mantém na lista, some só o conteúdo)</button>
+            </div>
+        </div>
+
+        <!-- COLUNA DE VISUALIZAÇÃO -->
+        <div>
+            <div id="preview-area">
+                <div class="preview-header">
+                    <div class="preview-title">Boletim de Medição — Serviços Técnicos</div>
+                    <div style="font-size: 12px; opacity: 0.8; margin-top: 3px;">Relatório Consolidado de Prestação de Serviços Eletrônicos</div>
+                    <div style="font-size: 11px; opacity: 0.9; margin-top: 8px; display:flex; gap:18px;">
+                        <span>Boletim Nº: <strong id="lbl-numboletim"></strong></span>
+                        <span>Contrato/OS: <strong id="lbl-numcontrato"></strong></span>
+                        <span>Competência: <strong id="lbl-competencia"></strong></span>
+                        <span>Revisão: <strong id="lbl-revisao"></strong></span>
+                    </div>
+                </div>
+
+                <div class="preview-section">Informações Gerais</div>
+                <p><strong>Cliente / Local:</strong> <span id="lbl-cliente"></span></p>
+                <p><strong>Endereço:</strong> <span id="lbl-endereco"></span></p>
+                <p><strong>Técnico Responsável:</strong> <span id="lbl-tecnico"></span></p>
+                <p><strong>Período de Execução:</strong> <span id="lbl-periodo"></span></p>
+                <p><strong>Percentual Físico Executado:</strong> <span id="lbl-percentual-fisico"></span></p>
+
+                <div class="preview-section">Cronograma de Etapas Técnico-Comerciais</div>
+                <table class="preview-table">
+                    <thead><tr><th>Etapa / Memorial Descritivo</th><th style="width:90px;">Status</th><th style="width:110px; text-align:right;">Valor (R$)</th></tr></thead>
+                    <tbody id="prev-etapas-body"></tbody>
+                </table>
+
+                <div class="total-box">
+                    <div class="total-row"><div>VALOR TOTAL DO PROJETO:</div><div id="total-projeto"></div></div>
+                    <div class="total-row"><div>VALOR PAGO ANTECIPADAMENTE:</div><div id="total-antecipado"></div></div>
+                    <div class="total-row total-final"><div>SALDO REMANESCENTE A RECEBER:</div><div id="total-remanescente"></div></div>
+                </div>
+
+                <div class="preview-section">Controle de Pontos Contratados x Concluídos</div>
+                <div class="resumo-pontos" id="resumo-pontos-preview"></div>
+                <table class="preview-table">
+                    <thead><tr><th>Ponto</th><th>Status</th><th>Material Aplicado</th><th>Observação</th></tr></thead>
+                    <tbody id="prev-pontos-body"></tbody>
+                </table>
+
+                <div class="preview-section">Parecer de Entrega e Restrições Técnicas</div>
+                <p id="lbl-parecer" style="text-align: justify; font-size: 13px;"></p>
+
+                <div class="signatures">
+                    <div class="sig-block"><div id="sig-img-tecnico" style="height:50px;display:flex;align-items:flex-end;justify-content:center;"></div><div style="border-top:1px solid #a0aec0;padding-top:5px;"><span id="sig-tecnico"></span><br><strong>Técnico Responsável</strong></div></div>
+                    <div class="sig-block"><div id="sig-img-cliente" style="height:50px;display:flex;align-items:flex-end;justify-content:center;"></div><div style="border-top:1px solid #a0aec0;padding-top:5px;"><span id="sig-cliente"></span><br><strong>Representante Legal / Responsável</strong></div></div>
+                </div>
+
+                <div class="preview-footer" id="preview-footer"></div>
+            </div>
+
+            <div class="card no-print" id="painel-interno">
+                <h2>Painel Interno de Custos e Margem</h2>
+                <p class="lock-note">🔒 Esta seção NÃO aparece no PDF exportado nem no Boletim entregue ao cliente. Uso exclusivo interno.</p>
+                <div id="alerta-divergencia-painel"></div>
+                <div id="painel-etapas-detalhe"></div>
+                <div class="etapa-resumo" style="margin-top:14px; border-top:2px solid #dd6b20; padding-top:10px;">
+                    <div><span>Valor Total do Projeto (Cliente):</span><span id="int-total-cliente"></span></div>
+                    <div><span>Custo Total de Mão de Obra:</span><span id="int-total-maodeobra"></span></div>
+                    <div><span><strong>Margem Total do Projeto:</strong></span><span id="int-margem-total"></span></div>
+                    <div><span>Margem (%):</span><span id="int-margem-percentual"></span></div>
+                    <div><span>Imposto Estimado (<span id="int-aliquota-label"></span>):</span><span id="int-imposto-estimado"></span></div>
+                    <div><span><strong>Margem Líquida (após imposto):</strong></span><span id="int-margem-liquida"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============ FIREBASE (OPCIONAL — PREENCHA PARA ATIVAR O MODO ONLINE) ============
+// Passo a passo completo em: GUIA_CONFIGURACAO_FIREBASE.md (arquivo entregue junto com este HTML)
+// Enquanto os campos abaixo tiverem "SUBSTITUA", o app roda 100% offline, exatamente como antes.
+const FIREBASE_CONFIG = {
+    apiKey: "SUBSTITUA_PELA_SUA_API_KEY",
+    authDomain: "SUBSTITUA.firebaseapp.com",
+    projectId: "SUBSTITUA",
+    storageBucket: "SUBSTITUA.appspot.com",
+    messagingSenderId: "SUBSTITUA",
+    appId: "SUBSTITUA"
+};
+const FIREBASE_HABILITADO = FIREBASE_CONFIG.apiKey.indexOf("SUBSTITUA") === -1 && typeof firebase !== "undefined";
+let firebaseAuth = null;
+let firebaseDb = null;
+let usuarioAtual = null;
+let papelUsuario = null;
+if (FIREBASE_HABILITADO) {
+    try {
+        firebase.initializeApp(FIREBASE_CONFIG);
+        firebaseAuth = firebase.auth();
+        firebaseDb = firebase.firestore();
+        firebaseDb.enablePersistence({ synchronizeTabs: true }).catch(function (e) { console.warn("Persistência offline do Firestore não pôde ser ativada:", e.code); });
+    } catch (e) {
+        console.warn("Firebase não pôde ser inicializado. O app continuará funcionando 100% offline.", e);
+    }
+}
+const PAPEIS_QUE_PODEM_GERENCIAR_CADASTROS = ["superadmin", "admin"];
+
+// ============ CHAVES DE ARMAZENAMENTO ============
+const CHAVE_COLABORADORES = "fenix_colaboradores";
+const CHAVE_CATALOGO = "fenix_catalogo_insumos";
+const CHAVE_CONFIG_BASE = "fenix_config_base";
+const CHAVE_EMPRESA = "fenix_dados_empresa";
+const CHAVE_DOCUMENTO = "rat_modular_dados"; // chave legada (v1.0-v1.2), usada só para migração
+const CHAVE_LISTA_RATS = "fenix_lista_rats";
+const CHAVE_DOC_ATIVO = "fenix_doc_ativo_id";
+const CHAVE_DOC_PREFIXO = "fenix_rat_doc_";
+const CHAVE_CONTADOR_BOLETIM = "fenix_contador_boletim";
+
+function uid() { return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function competenciaAtual() {
+    const meses = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+    const d = new Date();
+    return meses[d.getMonth()] + "/" + d.getFullYear();
+}
+function formatBRL(n) { return 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+// ============ CATÁLOGO DE INSUMOS (GLOBAL, SEED COM IDs FIXOS) ============
+function seedCatalogo() {
+    return [
+        { id: "ins-desmontagem", nome: "Desmontagem de Equipamento", categoria: "Geral", unidade: "un", valor: 25, contaComoPonto: false },
+        { id: "ins-central", nome: "Central (genérica)", categoria: "Geral", unidade: "un", valor: 300, contaComoPonto: false },
+        { id: "ins-ponto", nome: "Ponto (módulo/câmera/acionador)", categoria: "Geral", unidade: "un", valor: 100, contaComoPonto: true },
+        { id: "ins-infra", nome: "Infraestrutura (passagem de cabo/eletroduto)", categoria: "Geral", unidade: "m", valor: 10, contaComoPonto: false },
+        // Interfone / Vídeo Porteiro
+        { id: "ins-modulo-interno-video", nome: "Módulo Interno de Vídeo Porteiro", categoria: "Interfone", unidade: "un", valor: 100, contaComoPonto: true },
+        { id: "ins-modulo-externo-video", nome: "Módulo Externo de Vídeo Porteiro", categoria: "Interfone", unidade: "un", valor: 250, contaComoPonto: true },
+        { id: "ins-fechadura", nome: "Fechadura Elétrica 12V", categoria: "Interfone", unidade: "un", valor: 80, contaComoPonto: true },
+        { id: "ins-fonte-fechadura", nome: "Fonte para Fechadura Elétrica", categoria: "Interfone", unidade: "un", valor: 60, contaComoPonto: false },
+        // CFTV
+        { id: "ins-camera-bullet", nome: "Câmera Bullet Full HD", categoria: "CFTV", unidade: "un", valor: 150, contaComoPonto: true },
+        { id: "ins-camera-dome", nome: "Câmera Dome Full HD", categoria: "CFTV", unidade: "un", valor: 140, contaComoPonto: true },
+        { id: "ins-dvr", nome: "DVR/NVR (por canal instalado)", categoria: "CFTV", unidade: "un", valor: 60, contaComoPonto: false },
+        { id: "ins-hd-gravacao", nome: "HD para Gravação (1TB)", categoria: "CFTV", unidade: "un", valor: 250, contaComoPonto: false },
+        // Alarme de Intrusão
+        { id: "ins-sensor-presenca", nome: "Sensor de Presença Infravermelho", categoria: "Alarme de Intrusão", unidade: "un", valor: 60, contaComoPonto: true },
+        { id: "ins-sensor-magnetico", nome: "Sensor Magnético de Porta/Janela", categoria: "Alarme de Intrusão", unidade: "un", valor: 45, contaComoPonto: true },
+        { id: "ins-sirene", nome: "Sirene Externa", categoria: "Alarme de Intrusão", unidade: "un", valor: 90, contaComoPonto: true },
+        { id: "ins-central-alarme", nome: "Central de Alarme de Intrusão", categoria: "Alarme de Intrusão", unidade: "un", valor: 300, contaComoPonto: false },
+        // Detecção de Incêndio
+        { id: "ins-detector-fumaca", nome: "Detector de Fumaça", categoria: "Detecção de Incêndio", unidade: "un", valor: 120, contaComoPonto: true },
+        { id: "ins-acionador-manual", nome: "Acionador Manual de Alarme", categoria: "Detecção de Incêndio", unidade: "un", valor: 70, contaComoPonto: true },
+        { id: "ins-central-incendio", nome: "Central de Incêndio Convencional", categoria: "Detecção de Incêndio", unidade: "un", valor: 900, contaComoPonto: false }
+    ];
+}
+function getCatalogo() {
+    const seedAtual = seedCatalogo();
+    const salvo = localStorage.getItem(CHAVE_CATALOGO);
+    if (salvo) {
+        const dados = JSON.parse(salvo);
+        dados.forEach(function (i) { if (i.contaComoPonto === undefined) i.contaComoPonto = false; });
+        // mescla itens novos do catálogo padrão que ainda não existem localmente (por id), sem sobrescrever os que já foram editados
+        seedAtual.forEach(function (novoItem) {
+            if (!dados.some(function (d) { return d.id === novoItem.id; })) dados.push(novoItem);
+        });
+        localStorage.setItem(CHAVE_CATALOGO, JSON.stringify(dados));
+        return dados;
+    }
+    localStorage.setItem(CHAVE_CATALOGO, JSON.stringify(seedAtual));
+    return seedAtual;
+}
+function saveCatalogo() {
+    localStorage.setItem(CHAVE_CATALOGO, JSON.stringify(catalogo));
+    if (FIREBASE_HABILITADO && usuarioAtual) firestoreSalvar("global_config", "catalogo", { itens: catalogo }).then(function (ok) { if (ok) localStorage.setItem(CHAVE_CATALOGO + "_ts", new Date().toISOString()); });
+}
+
+// ============ CADASTRO DE COLABORADORES (GLOBAL) ============
+function seedColaboradores() {
+    return [{ id: "colab-ajudante-1", nome: "Ajudante", tipo: "diarista", valorDiaria: 100, salarioMensal: null }];
+}
+function getColaboradores() {
+    const salvo = localStorage.getItem(CHAVE_COLABORADORES);
+    if (salvo) return JSON.parse(salvo);
+    const seed = seedColaboradores();
+    localStorage.setItem(CHAVE_COLABORADORES, JSON.stringify(seed));
+    return seed;
+}
+function saveColaboradores() {
+    localStorage.setItem(CHAVE_COLABORADORES, JSON.stringify(colaboradores));
+    if (FIREBASE_HABILITADO && usuarioAtual) firestoreSalvar("global_config", "colaboradores", { itens: colaboradores }).then(function (ok) { if (ok) localStorage.setItem(CHAVE_COLABORADORES + "_ts", new Date().toISOString()); });
+}
+
+// ============ CONFIGURAÇÃO BASE (GLOBAL) ============
+function getConfigBase() {
+    const salvo = localStorage.getItem(CHAVE_CONFIG_BASE);
+    const cfg = salvo ? JSON.parse(salvo) : { diariaMinima: 150 };
+    if (cfg.aliquotaImposto === undefined) cfg.aliquotaImposto = 0;
+    return cfg;
+}
+function saveConfigBase() {
+    localStorage.setItem(CHAVE_CONFIG_BASE, JSON.stringify(configBase));
+    if (FIREBASE_HABILITADO && usuarioAtual) firestoreSalvar("global_config", "config_base", configBase).then(function (ok) { if (ok) localStorage.setItem(CHAVE_CONFIG_BASE + "_ts", new Date().toISOString()); });
+}
+
+// ============ DADOS DA EMPRESA (GLOBAL, PARA RODAPÉ DO BOLETIM) ============
+function getEmpresa() {
+    const salvo = localStorage.getItem(CHAVE_EMPRESA);
+    if (salvo) return JSON.parse(salvo);
+    const seed = { razaoSocial: "Fênix Soluções Tecnológicas", cnpj: "", whatsapp: "(79) 9 9968-0880", instagram: "@fenixsolucoestecnologicas" };
+    localStorage.setItem(CHAVE_EMPRESA, JSON.stringify(seed));
+    return seed;
+}
+function saveEmpresa() {
+    localStorage.setItem(CHAVE_EMPRESA, JSON.stringify(empresa));
+    if (FIREBASE_HABILITADO && usuarioAtual) firestoreSalvar("global_config", "empresa", empresa).then(function (ok) { if (ok) localStorage.setItem(CHAVE_EMPRESA + "_ts", new Date().toISOString()); });
+}
+function atualizarEmpresa() {
+    empresa.razaoSocial = document.getElementById("inp-emp-razaosocial").value;
+    empresa.cnpj = document.getElementById("inp-emp-cnpj").value;
+    empresa.whatsapp = document.getElementById("inp-emp-whatsapp").value;
+    empresa.instagram = document.getElementById("inp-emp-instagram").value;
+    saveEmpresa();
+    recalcularTudo();
+}
+
+// ============ DADOS DO DOCUMENTO (ESPECÍFICO DESTE RAT) ============
+// ============ CATÁLOGO DE MODELOS DE ETAPAS (GLOBAL, REUTILIZÁVEL) ============
+const CHAVE_MODELOS_ETAPAS = "fenix_modelos_etapas";
+function seedModelosEtapas() {
+    return [
+        { id: "mod-vistoria", categoria: "Geral", nome: "Vistoria Técnica e Levantamento de Infraestrutura", descricaoTecnica: "Atendimento técnico presencial para diagnóstico do sistema existente, avaliação das condições de infraestrutura predial e definição de especificações técnicas compatíveis com a edificação." },
+        { id: "mod-remocao", categoria: "Geral", nome: "Remoção e Desmontagem de Ativos Obsoletos", descricaoTecnica: "Remoção completa dos equipamentos e materiais obsoletos, com liberação das áreas para nova infraestrutura." },
+        { id: "mod-infra", categoria: "Geral", nome: "Execução de Infraestrutura", descricaoTecnica: "Implantação de infraestrutura civil (passagem de eletrodutos e/ou cabeamento estruturado) até o(s) ponto(s) de redistribuição geral." },
+        { id: "mod-entrega", categoria: "Geral", nome: "Entrega Técnica e Encerramento", descricaoTecnica: "Entrega formal do sistema ao contratante, com apresentação de parecer técnico consolidado e assinatura de aceite pelas partes." },
+        { id: "mod-pc-1", categoria: "Porteiro Coletivo", nome: "Vistoria Técnica e Levantamento de Infraestrutura", descricaoTecnica: "Atendimento técnico presencial para diagnóstico do sistema existente, avaliação das condições de infraestrutura predial (cabeamento, quadros, pontos de distribuição) e definição de especificações técnicas do porteiro coletivo compatíveis com a edificação." },
+        { id: "mod-pc-2", categoria: "Porteiro Coletivo", nome: "Remoção e Desmontagem de Ativos Obsoletos", descricaoTecnica: "Remoção completa dos equipamentos e materiais obsoletos (módulo externo, módulos internos, fechaduras e cabeamento desativado), com liberação das áreas para nova infraestrutura." },
+        { id: "mod-pc-3", categoria: "Porteiro Coletivo", nome: "Execução de Infraestrutura", descricaoTecnica: "Implantação de infraestrutura civil e elétrica (passagem de eletrodutos e/ou cabeamento estruturado) entre a portaria, o(s) ponto(s) de distribuição geral e as unidades autônomas." },
+        { id: "mod-pc-4", categoria: "Porteiro Coletivo", nome: "Instalação do Módulo Externo (Portaria)", descricaoTecnica: "Fixação física e parametrização do módulo externo de portaria, incluindo botoeira/teclado de chamada, câmera (se houver) e conexão ao sistema de distribuição geral." },
+        { id: "mod-pc-5", categoria: "Porteiro Coletivo", nome: "Instalação e Configuração da Central/Interface de Distribuição de Sinal", descricaoTecnica: "Instalação da central ou interface responsável pela distribuição do sinal de áudio/vídeo entre a portaria e as unidades, com parametrização dos endereços/ramais de cada apartamento." },
+        { id: "mod-pc-6", categoria: "Porteiro Coletivo", nome: "Instalação dos Módulos Internos das Unidades", descricaoTecnica: "Instalação física dos módulos internos em cada unidade autônoma, com passagem de cabeamento individualizado até o ponto de distribuição." },
+        { id: "mod-pc-7", categoria: "Porteiro Coletivo", nome: "Configuração e Testes de Comunicação (Áudio e Vídeo)", descricaoTecnica: "Parametrização dos canais de comunicação, ajuste de ganho/volume e eliminação de ruídos e interferências, com testes de chamada e conversação entre portaria e cada unidade." },
+        { id: "mod-pc-8", categoria: "Porteiro Coletivo", nome: "Instalação, Testes e Ajuste das Fechaduras Elétricas", descricaoTecnica: "Instalação das fechaduras elétricas nos pontos de acesso, testes de acionamento remoto pela portaria e por cada unidade, e ajuste mecânico para garantir abertura e travamento corretos." },
+        { id: "mod-pc-9", categoria: "Porteiro Coletivo", nome: "Entrega Técnica e Encerramento", descricaoTecnica: "Entrega formal do sistema ao contratante, com demonstração de funcionamento completo (comunicação e fechaduras), apresentação de parecer técnico consolidado e assinatura de aceite pelas partes." },
+        { id: "mod-cftv-cameras", categoria: "CFTV", nome: "Instalação de Câmeras e Configuração do DVR/NVR", descricaoTecnica: "Fixação física das câmeras nos pontos definidos em projeto, lançamento de cabeamento até a central de gravação e configuração do DVR/NVR." },
+        { id: "mod-cftv-testes", categoria: "CFTV", nome: "Testes de Gravação e Visualização Remota", descricaoTecnica: "Validação da qualidade de imagem, gravação contínua/por movimento e configuração de acesso remoto via aplicativo." },
+        { id: "mod-alarme-sensores", categoria: "Alarme de Intrusão", nome: "Instalação de Sensores e Sirenes", descricaoTecnica: "Instalação física de sensores de presença/magnéticos e sirenes nos pontos estratégicos definidos em projeto." },
+        { id: "mod-alarme-central", categoria: "Alarme de Intrusão", nome: "Configuração da Central e Testes de Disparo", descricaoTecnica: "Parametrização da central de alarme, cadastro de usuários/senhas e testes de disparo e resposta de todos os sensores." },
+        { id: "mod-incendio-detectores", categoria: "Detecção de Incêndio", nome: "Instalação de Detectores e Acionadores Manuais", descricaoTecnica: "Instalação física de detectores de fumaça e acionadores manuais nos pontos definidos em projeto, conforme normas de segurança." },
+        { id: "mod-incendio-central", categoria: "Detecção de Incêndio", nome: "Configuração da Central de Incêndio e Testes de Acionamento", descricaoTecnica: "Parametrização da central de incêndio e testes de acionamento de todos os laços/detectores instalados." }
+    ];
+}
+function getModelosEtapas() {
+    const seedAtual = seedModelosEtapas();
+    const salvo = localStorage.getItem(CHAVE_MODELOS_ETAPAS);
+    if (salvo) {
+        const dados = JSON.parse(salvo);
+        seedAtual.forEach(function (m) { if (!dados.some(function (d) { return d.id === m.id; })) dados.push(m); });
+        localStorage.setItem(CHAVE_MODELOS_ETAPAS, JSON.stringify(dados));
+        return dados;
+    }
+    localStorage.setItem(CHAVE_MODELOS_ETAPAS, JSON.stringify(seedAtual));
+    return seedAtual;
+}
+function saveModelosEtapas() {
+    localStorage.setItem(CHAVE_MODELOS_ETAPAS, JSON.stringify(modelosEtapas));
+    if (FIREBASE_HABILITADO && usuarioAtual) firestoreSalvar("global_config", "modelos_etapas", { itens: modelosEtapas }).then(function (ok) { if (ok) localStorage.setItem(CHAVE_MODELOS_ETAPAS + "_ts", new Date().toISOString()); });
+}
+function atualizarOpcoesModelo() {
+    const categorias = Array.from(new Set(modelosEtapas.map(function (m) { return m.categoria; })));
+    const selCat = document.getElementById("sel-modelo-categoria");
+    if (selCat.options.length === 0) {
+        selCat.innerHTML = categorias.map(function (c) { return '<option value="' + c + '">' + c + '</option>'; }).join('');
+    }
+    const catEscolhida = selCat.value || categorias[0];
+    const selMod = document.getElementById("sel-modelo-etapa");
+    selMod.innerHTML = modelosEtapas.filter(function (m) { return m.categoria === catEscolhida; })
+        .map(function (m) { return '<option value="' + m.id + '">' + m.nome + '</option>'; }).join('');
+}
+function adicionarEtapaDeModelo() {
+    const modeloId = document.getElementById("sel-modelo-etapa").value;
+    const modelo = modelosEtapas.find(function (m) { return m.id === modeloId; });
+    if (!modelo) { alert("Selecione um modelo de etapa."); return; }
+    doc.etapas.push({ id: uid(), nome: modelo.nome, statusExecucao: "nao_iniciada", descricaoTecnica: modelo.descricaoTecnica, itens: [], colaboradores: [] });
+    saveDocumento();
+    renderEtapas();
+}
+function aplicarConjuntoCompleto() {
+    const categoria = document.getElementById("sel-modelo-categoria").value;
+    const conjunto = modelosEtapas.filter(function (m) { return m.categoria === categoria; });
+    if (conjunto.length === 0) { alert("Nenhum modelo encontrado nesta categoria."); return; }
+    if (!confirm("Aplicar o conjunto completo de " + conjunto.length + " etapas da categoria \"" + categoria + "\"? Elas serão adicionadas ao fim da lista atual (você pode remover ou reordenar qualquer uma depois).")) return;
+    conjunto.forEach(function (modelo) {
+        doc.etapas.push({ id: uid(), nome: modelo.nome, statusExecucao: "nao_iniciada", descricaoTecnica: modelo.descricaoTecnica, itens: [], colaboradores: [] });
+    });
+    saveDocumento();
+    renderEtapas();
+}
+function salvarEtapaComoModelo(etapaId) {
+    const etapa = doc.etapas.find(function (e) { return e.id === etapaId; });
+    const categoria = prompt("Em qual categoria salvar este modelo? (Ex: Geral, Interfone, CFTV, Alarme de Intrusão, Detecção de Incêndio)", "Geral");
+    if (categoria === null) return;
+    modelosEtapas.push({ id: uid(), categoria: categoria.trim() || "Geral", nome: etapa.nome, descricaoTecnica: etapa.descricaoTecnica });
+    saveModelosEtapas();
+    renderModelosEtapas();
+    atualizarOpcoesModelo();
+    alert("Etapa salva como modelo reutilizável!");
+}
+function removerModeloEtapa(id) {
+    if (!confirm("Remover este modelo de etapa do catálogo?")) return;
+    modelosEtapas = modelosEtapas.filter(function (m) { return m.id !== id; });
+    saveModelosEtapas();
+    renderModelosEtapas();
+    atualizarOpcoesModelo();
+}
+function renderModelosEtapas() {
+    const cont = document.getElementById("lista-modelos-etapas");
+    if (!cont) return;
+    cont.innerHTML = '<h3>Modelos Salvos</h3>' + modelosEtapas.map(function (m) {
+        return '<div class="list-item"><div class="info"><strong>' + m.nome + '</strong> <span class="tag">' + m.categoria + '</span></div>' +
+            '<div class="actions"><button class="btn btn-danger btn-small" onclick="removerModeloEtapa(\'' + m.id + '\')">Remover</button></div></div>';
+    }).join('');
+}
+
+function seedDocumento() {
+    return {
+        identificacao: { numeroBoletim: "RAT-2026-001", numeroContrato: "OS-VILMA-06/2026", competencia: "Julho/2026", revisao: "Rev. 00" },
+        emissao: { emitido: false, dataEmissao: null },
+        assinaturas: { tecnico: null, cliente: null },
+        geral: {
+            tecnico: "Cristiano",
+            cliente: "Condomínio Dona Vilma (6 apartamentos no total)",
+            endereco: "Rua Florianópolis, 54 - Siqueira Campos - Aracaju - SE",
+            datainicio: "10 de junho de 2026",
+            datafim: "06 de julho de 2026"
+        },
+        complementos: { antecipado: 500 },
+        parecer: "O condomínio possui 6 unidades autônomas no total, das quais 5 foram integradas com sucesso e encontram-se com funcionamento 100% validado. O Apartamento 5 não pôde ter o terminal ativado devido a uma obstrução e falha física na tubulação interna própria da unidade, impossibilitando a passagem segura do novo cabeamento até a central de redistribuição geral.",
+        pontos: [
+            { id: "pt-1", identificador: "Apto 1", status: "concluido", marca: "Intelbras", modelo: "IV 7010 HF", numeroSerie: "-", fornecedorMaterial: "contratada", motivoNaoConcluido: "", responsavelNaoConclusao: "" },
+            { id: "pt-2", identificador: "Apto 2", status: "concluido", marca: "Intelbras", modelo: "IV 7010 HF", numeroSerie: "-", fornecedorMaterial: "contratada", motivoNaoConcluido: "", responsavelNaoConclusao: "" },
+            { id: "pt-3", identificador: "Apto 3", status: "concluido", marca: "Intelbras", modelo: "IV 7010 HF", numeroSerie: "-", fornecedorMaterial: "contratada", motivoNaoConcluido: "", responsavelNaoConclusao: "" },
+            { id: "pt-4", identificador: "Apto 4", status: "concluido", marca: "Intelbras", modelo: "IV 7010 HF", numeroSerie: "-", fornecedorMaterial: "contratada", motivoNaoConcluido: "", responsavelNaoConclusao: "" },
+            { id: "pt-5", identificador: "Apto 5", status: "nao_concluido", marca: "-", modelo: "-", numeroSerie: "-", fornecedorMaterial: "contratada", motivoNaoConcluido: "Obstrução e falha física na tubulação interna da unidade, impossibilitando a passagem do novo cabeamento até a central de redistribuição geral.", responsavelNaoConclusao: "estrutura_predial" },
+            { id: "pt-6", identificador: "Apto 6", status: "concluido", marca: "Intelbras", modelo: "IV 7010 HF", numeroSerie: "-", fornecedorMaterial: "contratada", motivoNaoConcluido: "", responsavelNaoConclusao: "" }
+        ],
+        etapas: [
+            {
+                id: "etapa-1", nome: "Etapa 1 — Vistoria Técnica e Levantamento de Infraestrutura", statusExecucao: "concluida",
+                descricaoTecnica: "Atendimento técnico presencial para diagnóstico do sistema existente, avaliação das condições de infraestrutura predial (cabeamento, quadros, pontos de distribuição) e definição de especificações técnicas do porteiro coletivo compatíveis com a edificação.",
+                itens: [], colaboradores: []
+            },
+            {
+                id: "etapa-2", nome: "Etapa 2 — Remoção e Desmontagem de Ativos Obsoletos", statusExecucao: "concluida",
+                descricaoTecnica: "Remoção completa dos equipamentos e materiais obsoletos (módulo externo, módulos internos, fechaduras e cabeamento desativado), com liberação das áreas para nova infraestrutura.",
+                itens: [{ catalogoId: "ins-desmontagem", quantidade: 8 }],
+                colaboradores: [{ colaboradorId: "colab-ajudante-1", valorAplicado: 100 }]
+            },
+            {
+                id: "etapa-3", nome: "Etapa 3 — Execução de Infraestrutura", statusExecucao: "concluida",
+                descricaoTecnica: "Implantação de infraestrutura civil e elétrica (passagem de eletrodutos e/ou cabeamento estruturado) entre a portaria, o(s) ponto(s) de distribuição geral e as unidades autônomas.",
+                itens: [{ catalogoId: "ins-infra", quantidade: 60 }], colaboradores: []
+            },
+            {
+                id: "etapa-4", nome: "Etapa 4 — Instalação do Módulo Externo (Portaria)", statusExecucao: "concluida",
+                descricaoTecnica: "Fixação física e parametrização do módulo externo de portaria, incluindo botoeira/teclado de chamada e conexão ao sistema de distribuição geral.",
+                itens: [{ catalogoId: "ins-modulo-externo-video", quantidade: 1 }],
+                colaboradores: [{ colaboradorId: "colab-ajudante-1", valorAplicado: 100 }]
+            },
+            {
+                id: "etapa-5", nome: "Etapa 5 — Instalação e Configuração da Central/Interface de Distribuição de Sinal", statusExecucao: "concluida",
+                descricaoTecnica: "Instalação da central responsável pela distribuição do sinal de áudio/vídeo entre a portaria e as unidades, com parametrização dos ramais de cada apartamento.",
+                itens: [{ catalogoId: "ins-central", quantidade: 1 }], colaboradores: []
+            },
+            {
+                id: "etapa-6", nome: "Etapa 6 — Instalação dos Módulos Internos das Unidades", statusExecucao: "concluida",
+                descricaoTecnica: "Instalação física dos módulos internos em cada unidade autônoma, com passagem de cabeamento individualizado até o ponto de distribuição.",
+                itens: [{ catalogoId: "ins-modulo-interno-video", quantidade: 5 }],
+                colaboradores: [{ colaboradorId: "colab-ajudante-1", valorAplicado: 100 }]
+            },
+            {
+                id: "etapa-7", nome: "Etapa 7 — Configuração e Testes de Comunicação (Áudio e Vídeo)", statusExecucao: "concluida",
+                descricaoTecnica: "Parametrização dos canais de comunicação, ajuste de ganho/volume e eliminação de ruídos e interferências, com testes de chamada e conversação entre portaria e cada unidade.",
+                itens: [], colaboradores: []
+            },
+            {
+                id: "etapa-8", nome: "Etapa 8 — Instalação, Testes e Ajuste das Fechaduras Elétricas", statusExecucao: "concluida",
+                descricaoTecnica: "Instalação das fechaduras elétricas nos pontos de acesso, testes de acionamento remoto pela portaria e por cada unidade, e ajuste mecânico para garantir abertura e travamento corretos.",
+                itens: [], colaboradores: []
+            },
+            {
+                id: "etapa-9", nome: "Etapa 9 — Entrega Técnica e Encerramento", statusExecucao: "concluida",
+                descricaoTecnica: "Entrega formal do sistema ao contratante, com demonstração de funcionamento completo (comunicação e fechaduras), apresentação de parecer técnico consolidado e assinatura de aceite pelas partes.",
+                itens: [], colaboradores: []
+            }
+        ]
+    };
+}
+function seedVazio() {
+    return {
+        identificacao: { numeroBoletim: "", numeroContrato: "", competencia: "", revisao: "Rev. 00" },
+        emissao: { emitido: false, dataEmissao: null, hash: null },
+        geral: { tecnico: "", cliente: "", endereco: "", datainicio: "", datafim: "" },
+        complementos: { antecipado: 0 },
+        parecer: "",
+        pontos: [],
+        etapas: [],
+        assinaturas: { tecnico: null, cliente: null }
+    };
+}
+function aplicarCompatibilidade(dados) {
+    if (!dados.pontos) dados.pontos = [];
+    if (!dados.identificacao) dados.identificacao = { numeroBoletim: "", numeroContrato: "", competencia: "", revisao: "" };
+    if (!dados.emissao) dados.emissao = { emitido: false, dataEmissao: null, hash: null };
+    if (dados.emissao.hash === undefined) dados.emissao.hash = null;
+    if (!dados.assinaturas) dados.assinaturas = { tecnico: null, cliente: null };
+    dados.etapas.forEach(function (e) { if (!e.statusExecucao) e.statusExecucao = "concluida"; });
+    return dados;
+}
+function getListaRats() { return JSON.parse(localStorage.getItem(CHAVE_LISTA_RATS) || '[]'); }
+function saveListaRats(lista) { localStorage.setItem(CHAVE_LISTA_RATS, JSON.stringify(lista)); }
+function proximoNumeroContador() {
+    const n = Number(localStorage.getItem(CHAVE_CONTADOR_BOLETIM) || '1');
+    localStorage.setItem(CHAVE_CONTADOR_BOLETIM, String(n + 1));
+    return n;
+}
+function sugerirProximoNumeroBoletim() {
+    const ano = new Date().getFullYear();
+    const n = proximoNumeroContador();
+    return "RAT-" + ano + "-" + String(n).padStart(3, '0');
+}
+function inicializarDocumentoAtivo() {
+    const ativoId = localStorage.getItem(CHAVE_DOC_ATIVO);
+    if (ativoId) {
+        const salvo = localStorage.getItem(CHAVE_DOC_PREFIXO + ativoId);
+        if (salvo) return aplicarCompatibilidade(JSON.parse(salvo));
+    }
+    // Migração de documento único (v1.0-v1.2) ou criação do seed inicial
+    const legado = localStorage.getItem(CHAVE_DOCUMENTO);
+    const novoDoc = aplicarCompatibilidade(legado ? JSON.parse(legado) : seedDocumento());
+    novoDoc._id = uid();
+    localStorage.setItem(CHAVE_DOC_ATIVO, novoDoc._id);
+    return novoDoc;
+}
+function saveDocumento() {
+    localStorage.setItem(CHAVE_DOC_PREFIXO + doc._id, JSON.stringify(doc));
+    let lista = getListaRats();
+    const totais = calcularTotaisDocumento(doc);
+    const resumo = {
+        id: doc._id,
+        numeroBoletim: doc.identificacao.numeroBoletim || "(sem número)",
+        cliente: doc.geral.cliente || "(sem cliente)",
+        competencia: doc.identificacao.competencia || "-",
+        dataAtualizacao: new Date().toLocaleString('pt-BR'),
+        atualizadoEmIso: new Date().toISOString(),
+        emitido: !!(doc.emissao && doc.emissao.emitido),
+        valorTotalProjeto: totais.valorTotalProjeto,
+        margemTotal: totais.margemTotal
+    };
+    const idx = lista.findIndex(function (r) { return r.id === doc._id; });
+    if (idx >= 0) lista[idx] = resumo; else lista.push(resumo);
+    saveListaRats(lista);
+    if (FIREBASE_HABILITADO && usuarioAtual) firestoreSalvar("rats", doc._id, doc);
+}
+function novoRat() {
+    if (!confirm("Criar um novo RAT em branco? O documento atual já está salvo e continuará na sua lista.")) return;
+    doc = seedVazio();
+    doc._id = uid();
+    doc.identificacao.numeroBoletim = sugerirProximoNumeroBoletim();
+    doc.identificacao.competencia = competenciaAtual();
+    localStorage.setItem(CHAVE_DOC_ATIVO, doc._id);
+    saveDocumento();
+    preencherFormulario();
+    renderEtapas();
+    renderPontos();
+    renderListaRats();
+}
+function abrirRat(id) {
+    const salvo = localStorage.getItem(CHAVE_DOC_PREFIXO + id);
+    if (!salvo) { alert("RAT não encontrado."); return; }
+    doc = aplicarCompatibilidade(JSON.parse(salvo));
+    localStorage.setItem(CHAVE_DOC_ATIVO, id);
+    preencherFormulario();
+    renderEtapas();
+    renderPontos();
+    renderListaRats();
+}
+function excluirRatSalvo(id) {
+    if (!confirm("Excluir permanentemente este RAT salvo? Esta ação não pode ser desfeita.")) return;
+    localStorage.removeItem(CHAVE_DOC_PREFIXO + id);
+    saveListaRats(getListaRats().filter(function (r) { return r.id !== id; }));
+    if (FIREBASE_HABILITADO && usuarioAtual) firebaseDb.collection("rats").doc(id).delete().catch(function (e) { console.warn("Não foi possível excluir remotamente:", e); });
+    if (doc._id === id) { novoRatSilencioso(); }
+    renderListaRats();
+}
+function novoRatSilencioso() {
+    doc = seedVazio();
+    doc._id = uid();
+    localStorage.setItem(CHAVE_DOC_ATIVO, doc._id);
+    saveDocumento();
+    preencherFormulario();
+    renderEtapas();
+    renderPontos();
+}
+function calcularTotaisDocumento(documento) {
+    let valorTotalProjeto = 0;
+    let custoTotalMaoDeObra = 0;
+    documento.etapas.forEach(function (etapa) {
+        const calc = calcularEtapa(etapa);
+        valorTotalProjeto += calc.custoCobrado;
+        custoTotalMaoDeObra += calc.custoMaoDeObra;
+    });
+    return { valorTotalProjeto: valorTotalProjeto, margemTotal: valorTotalProjeto - custoTotalMaoDeObra };
+}
+function renderListaRats() {
+    const cont = document.getElementById("lista-meus-rats");
+    const buscaEl = document.getElementById("busca-meus-rats");
+    const termo = buscaEl ? buscaEl.value.trim().toLowerCase() : "";
+    let lista = getListaRats().slice().sort(function (a, b) { return (b.atualizadoEmIso || "").localeCompare(a.atualizadoEmIso || ""); });
+    if (termo) {
+        lista = lista.filter(function (r) { return (r.cliente + " " + r.numeroBoletim).toLowerCase().indexOf(termo) >= 0; });
+    }
+    if (lista.length === 0) { cont.innerHTML = '<p style="font-size:12px;color:#718096;">Nenhum RAT encontrado.</p>'; renderIndicadores(); return; }
+    cont.innerHTML = lista.map(function (r) {
+        const ativo = r.id === doc._id;
+        const selo = r.emitido ? ' <span class="tag" style="background:#c6f6d5;color:#276749;">emitido</span>' : ' <span class="tag">rascunho</span>';
+        return '<div class="rat-item' + (ativo ? ' ativo' : '') + '"><div class="info"><strong>' + r.numeroBoletim + (ativo ? '<span class="tag-atual">ATUAL</span>' : '') + '</strong>' + selo + '<br>' + r.cliente + ' — ' + r.competencia + '<br><span style="font-size:10px;color:#a0aec0;">Atualizado em ' + r.dataAtualizacao + '</span></div>' +
+            '<div class="actions">' + (ativo ? '' : '<button class="btn btn-small" onclick="abrirRat(\'' + r.id + '\')">Abrir</button>') +
+            '<button class="btn btn-danger btn-small" onclick="excluirRatSalvo(\'' + r.id + '\')">Excluir da Lista</button></div></div>';
+    }).join('');
+    renderIndicadores();
+}
+function renderIndicadores() {
+    const cont = document.getElementById("indicadores-conteudo");
+    if (!cont) return;
+    const lista = getListaRats();
+    const totalRats = lista.length;
+    const emitidos = lista.filter(function (r) { return r.emitido; }).length;
+    const somaValor = lista.reduce(function (s, r) { return s + (r.valorTotalProjeto || 0); }, 0);
+    const ticketMedio = totalRats > 0 ? somaValor / totalRats : 0;
+    const comValor = lista.filter(function (r) { return r.valorTotalProjeto > 0; });
+    const margemMedia = comValor.length > 0
+        ? comValor.reduce(function (s, r) { return s + (r.margemTotal / r.valorTotalProjeto * 100); }, 0) / comValor.length
+        : 0;
+    const mesAtual = competenciaAtual();
+    const emitidosMes = lista.filter(function (r) { return r.emitido && r.competencia === mesAtual; }).length;
+    cont.innerHTML =
+        '<div>RATs Salvos<strong>' + totalRats + '</strong></div>' +
+        '<div>Emitidos<strong>' + emitidos + '</strong></div>' +
+        '<div>Emitidos em ' + mesAtual + '<strong>' + emitidosMes + '</strong></div>' +
+        '<div>Ticket Médio<strong>' + formatBRL(ticketMedio) + '</strong></div>' +
+        '<div>Margem Média<strong>' + margemMedia.toFixed(1).replace('.', ',') + '%</strong></div>';
+}
+
+// ============ AUTENTICAÇÃO (FIREBASE) ============
+function fazerLogin() {
+    const email = document.getElementById("login-email").value.trim();
+    const senha = document.getElementById("login-senha").value;
+    const erroEl = document.getElementById("login-erro");
+    erroEl.style.display = "none";
+    if (!firebaseAuth) return;
+    firebaseAuth.signInWithEmailAndPassword(email, senha).catch(function (e) {
+        erroEl.innerText = "E-mail ou senha inválidos, ou usuário não cadastrado no Firebase Authentication.";
+        erroEl.style.display = "block";
+        console.warn("Erro de login:", e.code, e.message);
+    });
+}
+function fazerLogout() {
+    if (!confirm("Sair da conta? O que já está salvo neste dispositivo continua disponível offline.")) return;
+    if (firebaseAuth) firebaseAuth.signOut();
+}
+async function buscarPapelUsuario(uid) {
+    try {
+        const snap = await firebaseDb.collection("usuarios").doc(uid).get();
+        return snap.exists ? (snap.data().papel || "viewer") : "viewer";
+    } catch (e) {
+        console.warn("Não foi possível buscar o papel do usuário, tratando como viewer por segurança.", e);
+        return "viewer";
+    }
+}
+function aplicarPermissoesPapel() {
+    const barraSync = document.getElementById("sync-bar");
+    if (!FIREBASE_HABILITADO) { barraSync.style.display = "none"; return; }
+    barraSync.style.display = "flex";
+    const badge = document.getElementById("badge-papel-usuario");
+    if (!usuarioAtual) { badge.innerHTML = ""; return; }
+    badge.innerHTML = usuarioAtual.email + '<span class="badge-papel ' + (papelUsuario === "viewer" ? "viewer" : "") + '">' + papelUsuario + '</span>';
+
+    const somenteLeitura = papelUsuario === "viewer";
+    const podeGerenciarCadastros = PAPEIS_QUE_PODEM_GERENCIAR_CADASTROS.indexOf(papelUsuario) >= 0;
+
+    // Viewer: bloqueia o formulário inteiro (reaproveita a mesma trava usada para documentos emitidos)
+    if (somenteLeitura) {
+        document.querySelectorAll(".no-print input, .no-print select, .no-print textarea, .no-print button").forEach(function (el) {
+            if (el.closest("#banner-emitido") || el.closest(".export-bar") || el.closest("#sync-bar") || el.closest(".login-overlay")) return;
+            el.disabled = true;
+        });
+    }
+    // Técnico: pode editar RATs, mas não gerencia cadastros globais (colaboradores, catálogo, empresa)
+    if (!podeGerenciarCadastros && !somenteLeitura) {
+        ["card-colaboradores", "card-catalogo", "card-config"].forEach(function (cardId) {
+            const card = document.getElementById(cardId);
+            if (!card) return;
+            card.querySelectorAll("input, select, textarea, button").forEach(function (el) { el.disabled = true; });
+        });
+    }
+}
+
+// ============ SINCRONIZAÇÃO COM FIRESTORE (LOCAL-FIRST) ============
+async function firestoreSalvar(colecao, id, dados) {
+    if (!FIREBASE_HABILITADO || !firebaseDb || !usuarioAtual) return false;
+    try {
+        const payload = Object.assign({}, dados, { _sincronizadoEm: new Date().toISOString() });
+        await firebaseDb.collection(colecao).doc(id).set(payload);
+        return true;
+    } catch (e) {
+        console.warn("Falha ao sincronizar (" + colecao + "/" + id + "), permanece salvo localmente:", e.code || e.message);
+        return false;
+    }
+}
+async function firestoreCarregar(colecao, id) {
+    if (!FIREBASE_HABILITADO || !firebaseDb || !usuarioAtual) return null;
+    try {
+        const snap = await firebaseDb.collection(colecao).doc(id).get();
+        return snap.exists ? snap.data() : null;
+    } catch (e) {
+        console.warn("Falha ao carregar (" + colecao + "/" + id + "):", e.code || e.message);
+        return null;
+    }
+}
+function maisRecente(a, b) {
+    // Compara duas strings ISO de data; trata ausência como "muito antigo"
+    const ta = a ? new Date(a).getTime() : 0;
+    const tb = b ? new Date(b).getTime() : 0;
+    return ta >= tb ? "a" : "b";
+}
+async function sincronizarComFirebase(manual) {
+    if (!FIREBASE_HABILITADO || !firebaseDb || !usuarioAtual) {
+        if (manual) alert("Firebase não está configurado ou você não está logado.");
+        return;
+    }
+    document.getElementById("sync-status-texto").innerText = "Sincronizando...";
+    try {
+        // 1) Configurações globais: cada uma compara timestamp local x remoto e mantém a mais recente
+        const globais = [
+            { chaveLocal: CHAVE_CATALOGO, doc: "catalogo", varName: "catalogo", getter: getCatalogo, setter: function (v) { catalogo = v; saveCatalogo(); renderCatalogo(); renderEtapas(); } },
+            { chaveLocal: CHAVE_COLABORADORES, doc: "colaboradores", varName: "colaboradores", getter: getColaboradores, setter: function (v) { colaboradores = v; saveColaboradores(); renderColaboradores(); renderEtapas(); } },
+            { chaveLocal: CHAVE_CONFIG_BASE, doc: "config_base", varName: "configBase", getter: getConfigBase, setter: function (v) { configBase = v; saveConfigBase(); preencherFormulario(); recalcularTudo(); } },
+            { chaveLocal: CHAVE_EMPRESA, doc: "empresa", varName: "empresa", getter: getEmpresa, setter: function (v) { empresa = v; saveEmpresa(); preencherFormulario(); recalcularTudo(); } }
+        ];
+        for (const g of globais) {
+            const localTimestamp = localStorage.getItem(g.chaveLocal + "_ts") || null;
+            const remoto = await firestoreCarregar("global_config", g.doc);
+            if (remoto && maisRecente(remoto._sincronizadoEm, localTimestamp) === "a") {
+                g.setter(remoto.itens !== undefined ? remoto.itens : remoto);
+                localStorage.setItem(g.chaveLocal + "_ts", remoto._sincronizadoEm);
+            } else {
+                const dadosAtuais = g.varName === "catalogo" ? catalogo : g.varName === "colaboradores" ? colaboradores : g.varName === "configBase" ? configBase : empresa;
+                const ok = await firestoreSalvar("global_config", g.doc, Array.isArray(dadosAtuais) ? { itens: dadosAtuais } : dadosAtuais);
+                if (ok) localStorage.setItem(g.chaveLocal + "_ts", new Date().toISOString());
+            }
+        }
+        // 2) Modelos de etapas
+        const remotoModelos = await firestoreCarregar("global_config", "modelos_etapas");
+        const tsModelosLocal = localStorage.getItem(CHAVE_MODELOS_ETAPAS + "_ts") || null;
+        if (remotoModelos && maisRecente(remotoModelos._sincronizadoEm, tsModelosLocal) === "a") {
+            modelosEtapas = remotoModelos.itens;
+            saveModelosEtapas();
+            atualizarOpcoesModelo();
+            renderModelosEtapas();
+            localStorage.setItem(CHAVE_MODELOS_ETAPAS + "_ts", remotoModelos._sincronizadoEm);
+        } else {
+            const ok = await firestoreSalvar("global_config", "modelos_etapas", { itens: modelosEtapas });
+            if (ok) localStorage.setItem(CHAVE_MODELOS_ETAPAS + "_ts", new Date().toISOString());
+        }
+        // 3) Lista de RATs: mescla por id, mantendo o mais recente de cada lado, depois sincroniza o documento ativo
+        const listaLocal = getListaRats();
+        const snapRats = await firebaseDb.collection("rats").get();
+        const idsRemotos = [];
+        for (const docSnap of snapRats.docs) {
+            idsRemotos.push(docSnap.id);
+            const remotoRat = docSnap.data();
+            const entradaLocal = listaLocal.find(function (r) { return r.id === docSnap.id; });
+            if (!entradaLocal || maisRecente(remotoRat._sincronizadoEm, entradaLocal.atualizadoEmIso) === "a") {
+                localStorage.setItem(CHAVE_DOC_PREFIXO + docSnap.id, JSON.stringify(remotoRat));
+                const idx = listaLocal.findIndex(function (r) { return r.id === docSnap.id; });
+                const resumoRemoto = { id: docSnap.id, numeroBoletim: remotoRat.identificacao.numeroBoletim, cliente: remotoRat.geral.cliente, competencia: remotoRat.identificacao.competencia, dataAtualizacao: new Date(remotoRat._sincronizadoEm).toLocaleString('pt-BR'), atualizadoEmIso: remotoRat._sincronizadoEm, emitido: !!(remotoRat.emissao && remotoRat.emissao.emitido), valorTotalProjeto: calcularTotaisDocumento(remotoRat).valorTotalProjeto, margemTotal: calcularTotaisDocumento(remotoRat).margemTotal };
+                if (idx >= 0) listaLocal[idx] = resumoRemoto; else listaLocal.push(resumoRemoto);
+            }
+        }
+        saveListaRats(listaLocal);
+        for (const r of listaLocal) {
+            if (idsRemotos.indexOf(r.id) === -1) {
+                const docLocal = JSON.parse(localStorage.getItem(CHAVE_DOC_PREFIXO + r.id) || "null");
+                if (docLocal) await firestoreSalvar("rats", r.id, docLocal);
+            }
+        }
+        // Se o documento ativo foi atualizado pela sincronização, recarrega ele na tela
+        const docAtivoRemoto = localStorage.getItem(CHAVE_DOC_PREFIXO + doc._id);
+        if (docAtivoRemoto) {
+            doc = aplicarCompatibilidade(JSON.parse(docAtivoRemoto));
+            preencherFormulario();
+            renderEtapas();
+            renderPontos();
+        }
+        renderListaRats();
+
+        document.getElementById("sync-status-texto").innerHTML = '<span class="status-online">● Online</span>';
+        document.getElementById("sync-ultima").innerText = "Última sincronização: " + new Date().toLocaleTimeString('pt-BR');
+        if (manual) alert("Sincronização concluída!");
+    } catch (e) {
+        console.warn("Erro durante a sincronização:", e);
+        document.getElementById("sync-status-texto").innerHTML = '<span class="status-offline">● Offline</span>';
+        if (manual) alert("Não foi possível sincronizar agora. Verifique sua conexão. Seus dados continuam seguros localmente.");
+    }
+}
+if (FIREBASE_HABILITADO) {
+    firebaseAuth.onAuthStateChanged(async function (user) {
+        const overlay = document.getElementById("login-overlay");
+        if (user) {
+            usuarioAtual = user;
+            overlay.style.display = "none";
+            papelUsuario = await buscarPapelUsuario(user.uid);
+            aplicarPermissoesPapel();
+            sincronizarComFirebase(false);
+        } else {
+            usuarioAtual = null;
+            papelUsuario = null;
+            overlay.style.display = "flex";
+        }
+    });
+}
+
+// ============ ESTADO EM MEMÓRIA ============
+let catalogo = getCatalogo();
+let colaboradores = getColaboradores();
+let configBase = getConfigBase();
+let empresa = getEmpresa();
+let modelosEtapas = getModelosEtapas();
+let doc = inicializarDocumentoAtivo();
+saveDocumento();
+
+// ============ RENDER: CATÁLOGO ============
+function renderCatalogo() {
+    const cont = document.getElementById("lista-catalogo");
+    cont.innerHTML = catalogo.map(function (i) {
+        return '<div class="insumo-row">' +
+            '<input type="text" value="' + i.nome.replace(/"/g, '&quot;') + '" onchange="atualizarInsumo(\'' + i.id + '\',\'nome\',this.value)">' +
+            '<input type="text" value="' + i.categoria.replace(/"/g, '&quot;') + '" list="cat-list" onchange="atualizarInsumo(\'' + i.id + '\',\'categoria\',this.value)">' +
+            '<select onchange="atualizarInsumo(\'' + i.id + '\',\'unidade\',this.value)"><option value="un"' + (i.unidade === 'un' ? ' selected' : '') + '>un</option><option value="m"' + (i.unidade === 'm' ? ' selected' : '') + '>m</option></select>' +
+            '<input type="number" value="' + i.valor + '" onchange="atualizarInsumo(\'' + i.id + '\',\'valor\',this.value)">' +
+            '<label><input type="checkbox" ' + (i.contaComoPonto ? 'checked' : '') + ' onchange="atualizarInsumo(\'' + i.id + '\',\'contaComoPonto\',this.checked)"> ponto</label>' +
+            '<button class="btn btn-danger btn-small" onclick="removerInsumo(\'' + i.id + '\')">x</button>' +
+            '</div>';
+    }).join('');
+}
+function atualizarInsumo(id, campo, valor) {
+    const item = catalogo.find(function (i) { return i.id === id; });
+    if (!item) return;
+    item[campo] = campo === 'valor' ? (Number(valor) || 0) : valor;
+    saveCatalogo();
+    if (campo !== 'valor' && campo !== 'contaComoPonto') { /* nome/categoria/unidade mudam texto exibido nas etapas */ }
+    renderEtapas();
+}
+function adicionarInsumo() {
+    const nome = document.getElementById("new-ins-nome").value.trim();
+    const categoria = document.getElementById("new-ins-categoria").value.trim() || "Geral";
+    const unidade = document.getElementById("new-ins-unidade").value;
+    const valor = Number(document.getElementById("new-ins-valor").value) || 0;
+    const contaComoPonto = document.getElementById("new-ins-contaponto").checked;
+    if (!nome) { alert("Informe o nome do insumo."); return; }
+    catalogo.push({ id: uid(), nome: nome, categoria: categoria, unidade: unidade, valor: valor, contaComoPonto: contaComoPonto });
+    saveCatalogo();
+    document.getElementById("new-ins-nome").value = "";
+    document.getElementById("new-ins-categoria").value = "";
+    document.getElementById("new-ins-valor").value = "";
+    document.getElementById("new-ins-contaponto").checked = false;
+    renderCatalogo();
+    renderEtapas();
+}
+function removerInsumo(id) {
+    if (!confirm("Remover este insumo do catálogo? Etapas que já o utilizam perderão essa referência.")) return;
+    catalogo = catalogo.filter(function (i) { return i.id !== id; });
+    saveCatalogo();
+    doc.etapas.forEach(function (e) { e.itens = e.itens.filter(function (it) { return it.catalogoId !== id; }); });
+    saveDocumento();
+    renderCatalogo();
+    renderEtapas();
+}
+
+// ============ RENDER: COLABORADORES ============
+function toggleTipoColaborador() {
+    const tipo = document.getElementById("new-colab-tipo").value;
+    document.getElementById("grupo-valor-diarista").style.display = tipo === "diarista" ? "block" : "none";
+    document.getElementById("grupo-valor-assalariado").style.display = tipo === "assalariado" ? "block" : "none";
+}
+function renderColaboradores() {
+    const cont = document.getElementById("lista-colaboradores");
+    cont.innerHTML = colaboradores.map(function (c) {
+        const campoValor = c.tipo === "assalariado"
+            ? '<input type="number" value="' + c.salarioMensal + '" title="Salário mensal" onchange="atualizarColaborador(\'' + c.id + '\',\'salarioMensal\',this.value)">'
+            : '<input type="number" value="' + c.valorDiaria + '" title="Valor da diária" onchange="atualizarColaborador(\'' + c.id + '\',\'valorDiaria\',this.value)">';
+        const diariaCalculada = c.tipo === "assalariado" ? ' <span class="tag">diária ≈ ' + formatBRL(c.valorDiaria) + '</span>' : '';
+        return '<div class="insumo-row" style="grid-template-columns: 1.6fr 1fr 1fr auto;">' +
+            '<input type="text" value="' + c.nome.replace(/"/g, '&quot;') + '" onchange="atualizarColaborador(\'' + c.id + '\',\'nome\',this.value)">' +
+            '<select onchange="atualizarColaborador(\'' + c.id + '\',\'tipo\',this.value)"><option value="diarista"' + (c.tipo === 'diarista' ? ' selected' : '') + '>Diarista</option><option value="assalariado"' + (c.tipo === 'assalariado' ? ' selected' : '') + '>Assalariado</option></select>' +
+            campoValor +
+            '<button class="btn btn-danger btn-small" onclick="removerColaborador(\'' + c.id + '\')">x</button>' +
+            '</div>' + (diariaCalculada ? '<div style="margin:-4px 0 6px 0;">' + diariaCalculada + '</div>' : '');
+    }).join('');
+}
+function atualizarColaborador(id, campo, valor) {
+    const colab = colaboradores.find(function (c) { return c.id === id; });
+    if (!colab) return;
+    if (campo === "tipo") {
+        colab.tipo = valor;
+        if (valor === "assalariado" && !colab.salarioMensal) colab.salarioMensal = colab.valorDiaria * 20;
+    } else if (campo === "salarioMensal") {
+        colab.salarioMensal = Number(valor) || 0;
+        colab.valorDiaria = colab.salarioMensal / 20;
+    } else if (campo === "valorDiaria") {
+        colab.valorDiaria = Number(valor) || 0;
+    } else {
+        colab.nome = valor;
+    }
+    saveColaboradores();
+    renderColaboradores();
+    renderEtapas();
+}
+function adicionarColaborador() {
+    const nome = document.getElementById("new-colab-nome").value.trim();
+    const tipo = document.getElementById("new-colab-tipo").value;
+    if (!nome) { alert("Informe o nome do colaborador."); return; }
+    let valorDiaria, salarioMensal = null;
+    if (tipo === "assalariado") {
+        salarioMensal = Number(document.getElementById("new-colab-salario").value) || 0;
+        valorDiaria = salarioMensal / 20;
+    } else {
+        valorDiaria = Number(document.getElementById("new-colab-valordiaria").value) || 0;
+    }
+    colaboradores.push({ id: uid(), nome: nome, tipo: tipo, valorDiaria: valorDiaria, salarioMensal: salarioMensal });
+    saveColaboradores();
+    document.getElementById("new-colab-nome").value = "";
+    document.getElementById("new-colab-valordiaria").value = "";
+    document.getElementById("new-colab-salario").value = "";
+    renderColaboradores();
+    renderEtapas();
+}
+function removerColaborador(id) {
+    if (!confirm("Remover este colaborador do cadastro? Ele será removido de todas as etapas onde estiver atribuído.")) return;
+    colaboradores = colaboradores.filter(function (c) { return c.id !== id; });
+    saveColaboradores();
+    doc.etapas.forEach(function (e) { e.colaboradores = e.colaboradores.filter(function (a) { return a.colaboradorId !== id; }); });
+    saveDocumento();
+    renderColaboradores();
+    renderEtapas();
+}
+
+// ============ CONFIGURAÇÃO BASE ============
+function atualizarConfigBase() {
+    configBase.diariaMinima = Number(document.getElementById("inp-diaria-minima").value) || 0;
+    configBase.aliquotaImposto = Number(document.getElementById("inp-aliquota-imposto").value) || 0;
+    saveConfigBase();
+    recalcularTudo();
+}
+
+// ============ IDENTIFICAÇÃO DO DOCUMENTO ============
+function atualizarIdentificacao() {
+    doc.identificacao.numeroBoletim = document.getElementById("inp-numboletim").value;
+    doc.identificacao.numeroContrato = document.getElementById("inp-numcontrato").value;
+    doc.identificacao.competencia = document.getElementById("inp-competencia").value;
+    doc.identificacao.revisao = document.getElementById("inp-revisao").value;
+    saveDocumento();
+    recalcularTudo();
+}
+function sugerirNumeroBoletimClique() {
+    document.getElementById("inp-numboletim").value = sugerirProximoNumeroBoletim();
+    atualizarIdentificacao();
+    renderListaRats();
+}
+
+// ============ INFORMAÇÕES GERAIS / COMPLEMENTOS / PARECER ============
+function atualizarGeral() {
+    doc.geral.tecnico = document.getElementById("inp-tecnico").value;
+    doc.geral.cliente = document.getElementById("inp-cliente").value;
+    doc.geral.endereco = document.getElementById("inp-endereco").value;
+    doc.geral.datainicio = document.getElementById("inp-datainicio").value;
+    doc.geral.datafim = document.getElementById("inp-datafim").value;
+    saveDocumento();
+    recalcularTudo();
+}
+function atualizarComplementos() {
+    doc.complementos.antecipado = Number(document.getElementById("inp-antecipado").value) || 0;
+    saveDocumento();
+    recalcularTudo();
+}
+function atualizarParecer() {
+    doc.parecer = document.getElementById("inp-parecer").value;
+    document.getElementById("lbl-parecer").innerText = doc.parecer;
+    saveDocumento();
+}
+
+// ============ PONTOS CONTRATADOS: ADD / REMOVE / UPDATE ============
+function gerarPontosEmLote() {
+    const base = document.getElementById("lote-identificador").value.trim();
+    const qtd = Number(document.getElementById("lote-quantidade").value) || 0;
+    const status = document.getElementById("lote-status").value;
+    const marca = document.getElementById("lote-marca").value.trim();
+    const modelo = document.getElementById("lote-modelo").value.trim();
+    const fornecedor = document.getElementById("lote-fornecedor").value;
+    if (!base || qtd <= 0) { alert("Informe o identificador base e uma quantidade válida."); return; }
+    const existentes = doc.pontos.filter(function (p) { return p.identificador.indexOf(base + " ") === 0; }).length;
+    const totalFinal = existentes + qtd;
+    const largura = Math.max(2, String(totalFinal).length);
+    for (let i = 1; i <= qtd; i++) {
+        const numero = existentes + i;
+        doc.pontos.push({
+            id: uid(),
+            identificador: base + " " + String(numero).padStart(largura, '0'),
+            status: status, marca: marca, modelo: modelo, numeroSerie: "",
+            fornecedorMaterial: fornecedor, motivoNaoConcluido: "", responsavelNaoConclusao: ""
+        });
+    }
+    saveDocumento();
+    renderPontos();
+    document.getElementById("lote-identificador").value = "";
+    document.getElementById("lote-quantidade").value = "";
+    document.getElementById("lote-marca").value = "";
+    document.getElementById("lote-modelo").value = "";
+}
+function adicionarPonto() {
+    doc.pontos.push({ id: uid(), identificador: "Novo Ponto", status: "concluido", marca: "", modelo: "", numeroSerie: "", fornecedorMaterial: "contratada", motivoNaoConcluido: "", responsavelNaoConclusao: "" });
+    saveDocumento();
+    renderPontos();
+}
+function removerPonto(pontoId) {
+    doc.pontos = doc.pontos.filter(function (p) { return p.id !== pontoId; });
+    saveDocumento();
+    renderPontos();
+}
+function atualizarPonto(pontoId, campo, valor) {
+    const ponto = doc.pontos.find(function (p) { return p.id === pontoId; });
+    ponto[campo] = valor;
+    saveDocumento();
+    if (campo === "status") { renderPontos(); } else { recalcularTudo(); }
+}
+function resumoPontos() {
+    const total = doc.pontos.length;
+    const concluidos = doc.pontos.filter(function (p) { return p.status === "concluido"; }).length;
+    const pendentes = total - concluidos;
+    const pct = total > 0 ? (concluidos / total * 100) : 0;
+    return { total: total, concluidos: concluidos, pendentes: pendentes, pct: pct };
+}
+function labelResponsavel(v) {
+    const mapa = { contratante: "Contratante", contratada: "Contratada", ambos: "Ambos (Contratante e Contratada)", estrutura_predial: "Estrutura Predial (Fator Externo)" };
+    return mapa[v] || "-";
+}
+function renderPontos() {
+    const cont = document.getElementById("lista-pontos");
+    cont.innerHTML = doc.pontos.map(function (p) {
+        const extra = p.status === "nao_concluido" ? (
+            '<div class="ponto-extra">' +
+            '<select onchange="atualizarPonto(\'' + p.id + '\',\'responsavelNaoConclusao\',this.value)">' +
+            '<option value="">Responsável...</option>' +
+            '<option value="contratante"' + (p.responsavelNaoConclusao === 'contratante' ? ' selected' : '') + '>Contratante</option>' +
+            '<option value="contratada"' + (p.responsavelNaoConclusao === 'contratada' ? ' selected' : '') + '>Contratada</option>' +
+            '<option value="ambos"' + (p.responsavelNaoConclusao === 'ambos' ? ' selected' : '') + '>Ambos</option>' +
+            '<option value="estrutura_predial"' + (p.responsavelNaoConclusao === 'estrutura_predial' ? ' selected' : '') + '>Estrutura Predial (Fator Externo)</option>' +
+            '</select>' +
+            '<textarea placeholder="Motivo da não conclusão..." onchange="atualizarPonto(\'' + p.id + '\',\'motivoNaoConcluido\',this.value)">' + p.motivoNaoConcluido + '</textarea>' +
+            '</div>'
+        ) : (
+            '<div class="ponto-extra">' +
+            '<input type="text" placeholder="Marca" value="' + p.marca + '" onchange="atualizarPonto(\'' + p.id + '\',\'marca\',this.value)">' +
+            '<input type="text" placeholder="Modelo" value="' + p.modelo + '" onchange="atualizarPonto(\'' + p.id + '\',\'modelo\',this.value)">' +
+            '<input type="text" placeholder="Número de Série" value="' + p.numeroSerie + '" onchange="atualizarPonto(\'' + p.id + '\',\'numeroSerie\',this.value)">' +
+            '<select onchange="atualizarPonto(\'' + p.id + '\',\'fornecedorMaterial\',this.value)">' +
+            '<option value="contratada"' + (p.fornecedorMaterial === 'contratada' ? ' selected' : '') + '>Material: Contratada</option>' +
+            '<option value="contratante"' + (p.fornecedorMaterial === 'contratante' ? ' selected' : '') + '>Material: Contratante</option>' +
+            '<option value="ambos"' + (p.fornecedorMaterial === 'ambos' ? ' selected' : '') + '>Material: Ambos</option>' +
+            '</select>' +
+            '</div>'
+        );
+        return '<div class="ponto-row">' +
+            '<input type="text" value="' + p.identificador.replace(/"/g, '&quot;') + '" onchange="atualizarPonto(\'' + p.id + '\',\'identificador\',this.value)">' +
+            '<select onchange="atualizarPonto(\'' + p.id + '\',\'status\',this.value)">' +
+            '<option value="concluido"' + (p.status === 'concluido' ? ' selected' : '') + '>Concluído</option>' +
+            '<option value="nao_concluido"' + (p.status === 'nao_concluido' ? ' selected' : '') + '>Não Concluído</option>' +
+            '</select>' +
+            extra +
+            '<div class="ponto-remove"><button class="btn btn-danger btn-small" onclick="removerPonto(\'' + p.id + '\')">Remover Ponto</button></div>' +
+            '</div>';
+    }).join('');
+    const r = resumoPontos();
+    document.getElementById("resumo-pontos-form").innerHTML =
+        '<div>Contratados<strong>' + r.total + '</strong></div><div>Concluídos<strong>' + r.concluidos + '</strong></div><div>Pendentes<strong>' + r.pendentes + '</strong></div>';
+    recalcularTudo();
+}
+
+// ============ ETAPAS: ESTRUTURA (ADD / REMOVE / MOVER) ============
+function adicionarEtapa() {
+    doc.etapas.push({ id: uid(), nome: "Nova Etapa", statusExecucao: "nao_iniciada", descricaoTecnica: "", itens: [], colaboradores: [] });
+    saveDocumento();
+    renderEtapas();
+}
+function removerEtapa(etapaId) {
+    if (!confirm("Remover esta etapa do documento?")) return;
+    doc.etapas = doc.etapas.filter(function (e) { return e.id !== etapaId; });
+    saveDocumento();
+    renderEtapas();
+}
+function moverEtapa(etapaId, direcao) {
+    const idx = doc.etapas.findIndex(function (e) { return e.id === etapaId; });
+    const novoIdx = idx + direcao;
+    if (novoIdx < 0 || novoIdx >= doc.etapas.length) return;
+    const temp = doc.etapas[idx];
+    doc.etapas[idx] = doc.etapas[novoIdx];
+    doc.etapas[novoIdx] = temp;
+    saveDocumento();
+    renderEtapas();
+}
+function atualizarNomeEtapa(etapaId, valor) {
+    const etapa = doc.etapas.find(function (e) { return e.id === etapaId; });
+    etapa.nome = valor;
+    saveDocumento();
+    const prevNome = document.getElementById("prev-nome-" + etapaId);
+    if (prevNome) prevNome.innerText = valor;
+}
+function atualizarDescricaoEtapa(etapaId, valor) {
+    const etapa = doc.etapas.find(function (e) { return e.id === etapaId; });
+    etapa.descricaoTecnica = valor;
+    saveDocumento();
+    const prevDesc = document.getElementById("prev-desc-" + etapaId);
+    if (prevDesc) prevDesc.innerText = valor;
+}
+function atualizarStatusExecucaoEtapa(etapaId, valor) {
+    const etapa = doc.etapas.find(function (e) { return e.id === etapaId; });
+    etapa.statusExecucao = valor;
+    saveDocumento();
+    recalcularTudo();
+}
+function labelStatusExecucao(v) {
+    const mapa = { nao_iniciada: "Não Iniciada", em_andamento: "Em Andamento", concluida: "Concluída" };
+    return mapa[v] || "Concluída";
+}
+function classeStatusExecucao(v) {
+    const mapa = { nao_iniciada: "badge-nao-iniciada", em_andamento: "badge-em-andamento", concluida: "badge-concluida" };
+    return mapa[v] || "badge-concluida";
+}
+
+// ============ ETAPAS: ITENS ============
+function adicionarItemEtapa(etapaId) {
+    const sel = document.getElementById("sel-item-" + etapaId);
+    const qty = document.getElementById("qty-item-" + etapaId);
+    const catalogoId = sel.value;
+    const quantidade = Number(qty.value) || 0;
+    if (!catalogoId || quantidade <= 0) { alert("Selecione um insumo e informe a quantidade."); return; }
+    const etapa = doc.etapas.find(function (e) { return e.id === etapaId; });
+    const existente = etapa.itens.find(function (it) { return it.catalogoId === catalogoId; });
+    if (existente) existente.quantidade += quantidade;
+    else etapa.itens.push({ catalogoId: catalogoId, quantidade: quantidade });
+    saveDocumento();
+    renderEtapas();
+}
+function removerItemEtapa(etapaId, catalogoId) {
+    const etapa = doc.etapas.find(function (e) { return e.id === etapaId; });
+    etapa.itens = etapa.itens.filter(function (it) { return it.catalogoId !== catalogoId; });
+    saveDocumento();
+    renderEtapas();
+}
+function atualizarQuantidadeItemEtapa(etapaId, catalogoId, valor) {
+    const etapa = doc.etapas.find(function (e) { return e.id === etapaId; });
+    const item = etapa.itens.find(function (it) { return it.catalogoId === catalogoId; });
+    item.quantidade = Number(valor) || 0;
+    saveDocumento();
+    renderEtapas();
+}
+
+// ============ ETAPAS: COLABORADORES ============
+function toggleColabEtapa(etapaId, colaboradorId, checked) {
+    const etapa = doc.etapas.find(function (e) { return e.id === etapaId; });
+    if (checked) {
+        const colab = colaboradores.find(function (c) { return c.id === colaboradorId; });
+        etapa.colaboradores.push({ colaboradorId: colaboradorId, valorAplicado: colab ? colab.valorDiaria : 0 });
+    } else {
+        etapa.colaboradores = etapa.colaboradores.filter(function (a) { return a.colaboradorId !== colaboradorId; });
+    }
+    saveDocumento();
+    renderEtapas();
+}
+function atualizarValorColabEtapa(etapaId, colaboradorId, valor) {
+    const etapa = doc.etapas.find(function (e) { return e.id === etapaId; });
+    const atrib = etapa.colaboradores.find(function (a) { return a.colaboradorId === colaboradorId; });
+    atrib.valorAplicado = Number(valor) || 0;
+    saveDocumento();
+    recalcularTudo();
+}
+
+// ============ CÁLCULO POR ETAPA ============
+function calcularEtapa(etapa) {
+    let custoItens = 0;
+    etapa.itens.forEach(function (it) {
+        const cat = catalogo.find(function (c) { return c.id === it.catalogoId; });
+        if (cat) custoItens += cat.valor * it.quantidade;
+    });
+    const custoCobrado = Math.max(configBase.diariaMinima, custoItens);
+    let custoMaoDeObra = 0;
+    etapa.colaboradores.forEach(function (a) { custoMaoDeObra += a.valorAplicado; });
+    const margem = custoCobrado - custoMaoDeObra;
+    return { custoItens: custoItens, custoCobrado: custoCobrado, custoMaoDeObra: custoMaoDeObra, margem: margem };
+}
+
+// ============ RENDER: ETAPAS (FORMULÁRIO) ============
+function renderEtapas() {
+    const cont = document.getElementById("lista-etapas");
+    cont.innerHTML = doc.etapas.map(function (etapa, idx) {
+        const opcoesItens = catalogo.map(function (c) { return '<option value="' + c.id + '">' + c.nome + ' (' + formatBRL(c.valor) + '/' + c.unidade + ')</option>'; }).join('');
+        const itensHtml = etapa.itens.map(function (it) {
+            const cat = catalogo.find(function (c) { return c.id === it.catalogoId; });
+            if (!cat) return '';
+            return '<div class="etapa-item-row"><span style="flex:1;">' + cat.nome + '</span>' +
+                '<input type="number" value="' + it.quantidade + '" style="width:60px;" onchange="atualizarQuantidadeItemEtapa(\'' + etapa.id + '\',\'' + it.catalogoId + '\',this.value)"> ' + cat.unidade +
+                '<span style="width:90px;text-align:right;">' + formatBRL(cat.valor * it.quantidade) + '</span>' +
+                '<button class="btn btn-danger btn-small" onclick="removerItemEtapa(\'' + etapa.id + '\',\'' + it.catalogoId + '\')">x</button></div>';
+        }).join('');
+        const colabsHtml = colaboradores.map(function (c) {
+            const atrib = etapa.colaboradores.find(function (a) { return a.colaboradorId === c.id; });
+            const checked = atrib ? 'checked' : '';
+            const valor = atrib ? atrib.valorAplicado : c.valorDiaria;
+            return '<div class="colab-check"><label style="display:flex;align-items:center;gap:6px;flex:1;">' +
+                '<input type="checkbox" ' + checked + ' onchange="toggleColabEtapa(\'' + etapa.id + '\',\'' + c.id + '\',this.checked)"> ' + c.nome + '</label>' +
+                (atrib ? '<input type="number" value="' + valor + '" onchange="atualizarValorColabEtapa(\'' + etapa.id + '\',\'' + c.id + '\',this.value)">' : '') +
+                '</div>';
+        }).join('');
+        const calc = calcularEtapa(etapa);
+        const margemClass = calc.margem >= 0 ? 'margem-pos' : 'margem-neg';
+        return '<div class="etapa-card">' +
+            '<div class="etapa-header"><strong>Etapa ' + (idx + 1) + '</strong>' +
+            '<div class="actions">' +
+            '<button class="btn btn-secondary btn-small" onclick="moverEtapa(\'' + etapa.id + '\',-1)">↑</button>' +
+            '<button class="btn btn-secondary btn-small" onclick="moverEtapa(\'' + etapa.id + '\',1)">↓</button>' +
+            '<button class="btn btn-secondary btn-small" onclick="salvarEtapaComoModelo(\'' + etapa.id + '\')">💾 Modelo</button>' +
+            '<button class="btn btn-danger btn-small" onclick="removerEtapa(\'' + etapa.id + '\')">Remover</button>' +
+            '</div></div>' +
+            '<div class="form-group"><label>Nome da Etapa</label><input type="text" value="' + etapa.nome.replace(/"/g, '&quot;') + '" oninput="atualizarNomeEtapa(\'' + etapa.id + '\',this.value)"></div>' +
+            '<div class="form-group"><label>Status de Execução</label><select onchange="atualizarStatusExecucaoEtapa(\'' + etapa.id + '\',this.value)">' +
+            '<option value="nao_iniciada"' + (etapa.statusExecucao === 'nao_iniciada' ? ' selected' : '') + '>Não Iniciada</option>' +
+            '<option value="em_andamento"' + (etapa.statusExecucao === 'em_andamento' ? ' selected' : '') + '>Em Andamento</option>' +
+            '<option value="concluida"' + (etapa.statusExecucao === 'concluida' ? ' selected' : '') + '>Concluída</option>' +
+            '</select></div>' +
+            '<div class="form-group"><label>Memorial Descritivo (aparece no boletim do cliente)</label><textarea oninput="atualizarDescricaoEtapa(\'' + etapa.id + '\',this.value)">' + etapa.descricaoTecnica + '</textarea></div>' +
+            '<h3>Itens desta Etapa</h3>' + itensHtml +
+            '<div class="row-2"><select id="sel-item-' + etapa.id + '"><option value="">Selecione um insumo...</option>' + opcoesItens + '</select>' +
+            '<div style="display:flex;gap:4px;"><input type="number" id="qty-item-' + etapa.id + '" placeholder="Qtd" style="width:70px;"><button class="btn btn-add btn-small" onclick="adicionarItemEtapa(\'' + etapa.id + '\')">+ Add</button></div></div>' +
+            '<h3>Colaboradores nesta Etapa <span class="tag">interno, não aparece no boletim</span></h3>' + colabsHtml +
+            '<div class="etapa-resumo">' +
+            '<div><span>Custo por itens:</span><span>' + formatBRL(calc.custoItens) + '</span></div>' +
+            '<div><span>Valor cobrado (maior entre diária mín. e itens):</span><span><strong>' + formatBRL(calc.custoCobrado) + '</strong></span></div>' +
+            '<div><span>Custo mão de obra:</span><span>' + formatBRL(calc.custoMaoDeObra) + '</span></div>' +
+            '<div><span>Margem:</span><span class="' + margemClass + '">' + formatBRL(calc.margem) + '</span></div>' +
+            '</div></div>';
+    }).join('');
+    recalcularTudo();
+}
+
+// ============ RECALCULAR TOTAIS E RENDERIZAR PREVIEW + PAINEL INTERNO ============
+function recalcularTudo() {
+    // Preview (cliente) — tabela de etapas
+    const bodyPreview = document.getElementById("prev-etapas-body");
+    let valorTotalProjeto = 0;
+    let custoTotalMaoDeObra = 0;
+    let painelHtml = "";
+    let previewHtml = "";
+
+    doc.etapas.forEach(function (etapa) {
+        const calc = calcularEtapa(etapa);
+        valorTotalProjeto += calc.custoCobrado;
+        custoTotalMaoDeObra += calc.custoMaoDeObra;
+        const margemClass = calc.margem >= 0 ? 'margem-pos' : 'margem-neg';
+        const badgeExecucao = '<span class="badge-execucao ' + classeStatusExecucao(etapa.statusExecucao) + '">' + labelStatusExecucao(etapa.statusExecucao) + '</span>';
+
+        previewHtml += '<tr><td><strong id="prev-nome-' + etapa.id + '">' + etapa.nome + '</strong><br>' +
+            '<span id="prev-desc-' + etapa.id + '" style="font-size:11px;color:#4a5568;">' + etapa.descricaoTecnica + '</span></td>' +
+            '<td>' + badgeExecucao + '</td>' +
+            '<td style="text-align:right;">' + formatBRL(calc.custoCobrado) + '</td></tr>';
+
+        painelHtml += '<div class="etapa-resumo" style="margin-bottom:8px;"><div><strong>' + etapa.nome + '</strong></div>' +
+            '<div><span>Valor cobrado:</span><span>' + formatBRL(calc.custoCobrado) + '</span></div>' +
+            '<div><span>Custo mão de obra:</span><span>' + formatBRL(calc.custoMaoDeObra) + '</span></div>' +
+            '<div><span>Margem:</span><span class="' + margemClass + '">' + formatBRL(calc.margem) + '</span></div></div>';
+    });
+
+    bodyPreview.innerHTML = previewHtml;
+    document.getElementById("painel-etapas-detalhe").innerHTML = painelHtml;
+
+    // Tabela de pontos contratados x concluídos (boletim)
+    const r = resumoPontos();
+    document.getElementById("resumo-pontos-preview").innerHTML =
+        '<div>Pontos Contratados<strong>' + r.total + '</strong></div><div>Concluídos<strong>' + r.concluidos + '</strong></div>' +
+        '<div>Pendentes<strong>' + r.pendentes + '</strong></div><div>% Concluído<strong>' + r.pct.toFixed(1).replace('.', ',') + '%</strong></div>';
+    document.getElementById("prev-pontos-body").innerHTML = doc.pontos.map(function (p) {
+        const badge = p.status === 'concluido'
+            ? '<span class="badge-status badge-concluido">Concluído</span>'
+            : '<span class="badge-status badge-pendente">Não Concluído</span>';
+        const material = p.status === 'concluido'
+            ? (p.marca || '-') + ' / ' + (p.modelo || '-') + (p.numeroSerie && p.numeroSerie !== '-' ? ' / S/N ' + p.numeroSerie : '') + '<br><span style="font-size:10px;color:#4a5568;">Material fornecido por: ' + labelResponsavel(p.fornecedorMaterial) + '</span>'
+            : '-';
+        const obs = p.status === 'nao_concluido'
+            ? p.motivoNaoConcluido + '<br><span style="font-size:10px;color:#4a5568;">Responsável: ' + labelResponsavel(p.responsavelNaoConclusao) + '</span>'
+            : '-';
+        return '<tr><td>' + p.identificador + '</td><td>' + badge + '</td><td>' + material + '</td><td>' + obs + '</td></tr>';
+    }).join('');
+
+    const antecipado = doc.complementos.antecipado || 0;
+    const saldoRemanescente = valorTotalProjeto - antecipado;
+    const margemTotal = valorTotalProjeto - custoTotalMaoDeObra;
+    const margemPercentual = valorTotalProjeto > 0 ? (margemTotal / valorTotalProjeto * 100) : 0;
+
+    document.getElementById("total-projeto").innerText = formatBRL(valorTotalProjeto);
+    document.getElementById("total-antecipado").innerText = formatBRL(antecipado);
+    document.getElementById("total-remanescente").innerText = formatBRL(saldoRemanescente);
+
+    document.getElementById("int-total-cliente").innerText = formatBRL(valorTotalProjeto);
+    document.getElementById("int-total-maodeobra").innerText = formatBRL(custoTotalMaoDeObra);
+    document.getElementById("int-margem-total").innerText = formatBRL(margemTotal);
+    document.getElementById("int-margem-percentual").innerText = margemPercentual.toFixed(1).replace('.', ',') + '%';
+
+    const aliquota = configBase.aliquotaImposto || 0;
+    const impostoEstimado = valorTotalProjeto * (aliquota / 100);
+    const margemLiquida = margemTotal - impostoEstimado;
+    document.getElementById("int-aliquota-label").innerText = aliquota.toString().replace('.', ',') + '%';
+    document.getElementById("int-imposto-estimado").innerText = formatBRL(impostoEstimado);
+    document.getElementById("int-margem-liquida").innerText = formatBRL(margemLiquida);
+
+    // Informações gerais no preview
+    document.getElementById("lbl-cliente").innerText = doc.geral.cliente;
+    document.getElementById("lbl-endereco").innerText = doc.geral.endereco;
+    document.getElementById("lbl-tecnico").innerText = doc.geral.tecnico;
+    document.getElementById("lbl-periodo").innerText = doc.geral.datainicio + " a " + doc.geral.datafim;
+    document.getElementById("lbl-parecer").innerText = doc.parecer;
+    document.getElementById("sig-tecnico").innerText = doc.geral.tecnico;
+    document.getElementById("sig-cliente").innerText = doc.geral.cliente.split('(')[0].trim();
+    document.getElementById("sig-img-tecnico").innerHTML = (doc.assinaturas && doc.assinaturas.tecnico) ? '<img src="' + doc.assinaturas.tecnico + '" style="max-height:50px;max-width:100%;">' : '';
+    document.getElementById("sig-img-cliente").innerHTML = (doc.assinaturas && doc.assinaturas.cliente) ? '<img src="' + doc.assinaturas.cliente + '" style="max-height:50px;max-width:100%;">' : '';
+
+    // Identificação do documento
+    document.getElementById("lbl-numboletim").innerText = doc.identificacao.numeroBoletim || "-";
+    document.getElementById("lbl-numcontrato").innerText = doc.identificacao.numeroContrato || "-";
+    document.getElementById("lbl-competencia").innerText = doc.identificacao.competencia || "-";
+    document.getElementById("lbl-revisao").innerText = doc.identificacao.revisao || "-";
+
+    // Percentual físico executado
+    const totalEtapas = doc.etapas.length;
+    const etapasConcluidas = doc.etapas.filter(function (e) { return e.statusExecucao === "concluida"; }).length;
+    const percentualFisico = totalEtapas > 0 ? (etapasConcluidas / totalEtapas * 100) : 0;
+    document.getElementById("lbl-percentual-fisico").innerText = etapasConcluidas + " de " + totalEtapas + " etapas concluídas (" + percentualFisico.toFixed(1).replace('.', ',') + "%)";
+
+    // Rodapé institucional
+    document.getElementById("preview-footer").innerHTML =
+        '<strong>' + empresa.razaoSocial + '</strong>' + (empresa.cnpj ? ' — CNPJ: ' + empresa.cnpj : '') + '<br>' +
+        (empresa.whatsapp ? 'WhatsApp: ' + empresa.whatsapp + ' ' : '') + (empresa.instagram ? '| ' + empresa.instagram : '') + '<br>' +
+        (doc.emissao.emitido ? 'Documento emitido em ' + doc.emissao.dataEmissao + ' — Selo de Integridade: ' + doc.emissao.hash : 'Documento em elaboração — não emitido');
+
+    // Alerta de divergência: maior quantidade de itens "ponto físico" numa única etapa x pontos concluídos
+    // (usamos o MAIOR valor entre etapas, não a soma, porque uma mesma unidade física costuma
+    // aparecer em mais de uma etapa — ex: módulo interno + fechadura no mesmo apartamento)
+    let maiorItensPontoEtapa = 0;
+    doc.etapas.forEach(function (etapa) {
+        let somaEtapa = 0;
+        etapa.itens.forEach(function (it) {
+            const cat = catalogo.find(function (c) { return c.id === it.catalogoId; });
+            if (cat && cat.contaComoPonto) somaEtapa += it.quantidade;
+        });
+        if (somaEtapa > maiorItensPontoEtapa) maiorItensPontoEtapa = somaEtapa;
+    });
+    const rPontos = resumoPontos();
+    const divergente = maiorItensPontoEtapa > 0 && maiorItensPontoEtapa !== rPontos.concluidos;
+    const msgAlerta = maiorItensPontoEtapa === 0
+        ? 'ℹ️ Nenhuma etapa possui itens marcados como "ponto físico" ainda — o alerta de conferência será calculado assim que houver.'
+        : (divergente
+            ? '⚠️ Divergência: a etapa com mais itens "ponto físico" soma ' + maiorItensPontoEtapa + ', mas há ' + rPontos.concluidos + ' ponto(s) concluído(s) no Controle de Pontos. Verifique se os quantitativos batem.'
+            : '✔️ Quantitativos conferem: ' + maiorItensPontoEtapa + ' item(ns) tipo ponto na maior etapa = ' + rPontos.concluidos + ' ponto(s) concluído(s).');
+    const classeAlerta = divergente ? 'alerta-divergencia' : 'alerta-ok';
+    ['alerta-divergencia-form', 'alerta-divergencia-painel'].forEach(function (elId) {
+        const el = document.getElementById(elId);
+        if (el) { el.innerHTML = '<div class="' + classeAlerta + '" style="display:block;">' + msgAlerta + '</div>'; }
+    });
+
+    aplicarTravamento();
+}
+
+// ============ PREENCHIMENTO INICIAL DO FORMULÁRIO ============
+function preencherFormulario() {
+    document.getElementById("inp-numboletim").value = doc.identificacao.numeroBoletim;
+    document.getElementById("inp-numcontrato").value = doc.identificacao.numeroContrato;
+    document.getElementById("inp-competencia").value = doc.identificacao.competencia;
+    document.getElementById("inp-revisao").value = doc.identificacao.revisao;
+    document.getElementById("inp-tecnico").value = doc.geral.tecnico;
+    document.getElementById("inp-cliente").value = doc.geral.cliente;
+    document.getElementById("inp-endereco").value = doc.geral.endereco;
+    document.getElementById("inp-datainicio").value = doc.geral.datainicio;
+    document.getElementById("inp-datafim").value = doc.geral.datafim;
+    document.getElementById("inp-antecipado").value = doc.complementos.antecipado;
+    document.getElementById("inp-parecer").value = doc.parecer;
+    document.getElementById("inp-diaria-minima").value = configBase.diariaMinima;
+    document.getElementById("inp-aliquota-imposto").value = configBase.aliquotaImposto;
+    document.getElementById("inp-emp-razaosocial").value = empresa.razaoSocial;
+    document.getElementById("inp-emp-cnpj").value = empresa.cnpj;
+    document.getElementById("inp-emp-whatsapp").value = empresa.whatsapp;
+    document.getElementById("inp-emp-instagram").value = empresa.instagram;
+    redesenharAssinaturas();
+}
+
+// ============ ASSINATURAS DIGITAIS (CANVAS) ============
+function configurarCanvasAssinatura(tipo) {
+    const canvas = document.getElementById('canvas-assinatura-' + tipo);
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.strokeStyle = '#1a365d';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    let desenhando = false;
+    function pos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+    }
+    canvas.addEventListener('pointerdown', function (e) {
+        if (doc.emissao && doc.emissao.emitido) return;
+        if (papelUsuario === "viewer") return;
+        desenhando = true;
+        const p = pos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', function (e) {
+        if (!desenhando) return;
+        const p = pos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+    });
+    function finalizar() {
+        if (!desenhando) return;
+        desenhando = false;
+        doc.assinaturas[tipo] = canvas.toDataURL('image/png');
+        saveDocumento();
+        recalcularTudo();
+    }
+    canvas.addEventListener('pointerup', finalizar);
+    canvas.addEventListener('pointerleave', finalizar);
+}
+function limparAssinatura(tipo) {
+    const canvas = document.getElementById('canvas-assinatura-' + tipo);
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    doc.assinaturas[tipo] = null;
+    saveDocumento();
+    recalcularTudo();
+}
+function redesenharAssinaturas() {
+    ['tecnico', 'cliente'].forEach(function (tipo) {
+        const canvas = document.getElementById('canvas-assinatura-' + tipo);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (doc.assinaturas && doc.assinaturas[tipo]) {
+            const img = new Image();
+            img.onload = function () { ctx.drawImage(img, 0, 0, canvas.width, canvas.height); };
+            img.src = doc.assinaturas[tipo];
+        }
+    });
+}
+
+// ============ SELO DE INTEGRIDADE (HASH) ============
+function calcularHashDocumento() {
+    const conteudo = { identificacao: doc.identificacao, geral: doc.geral, complementos: doc.complementos, parecer: doc.parecer, pontos: doc.pontos, etapas: doc.etapas };
+    const str = JSON.stringify(conteudo);
+    let hash = 5381;
+    for (let i = 0; i < str.length; i++) { hash = ((hash * 33) ^ str.charCodeAt(i)) >>> 0; }
+    const hex = hash.toString(16).toUpperCase().padStart(8, '0');
+    return hex.slice(0, 4) + '-' + hex.slice(4, 8);
+}
+
+// ============ EMISSÃO E TRAVAMENTO DO DOCUMENTO ============
+function emitirDocumento() {
+    const pendencias = [];
+    if (!doc.identificacao.numeroBoletim) pendencias.push("Número do Boletim não preenchido");
+    if (!doc.geral.cliente) pendencias.push("Cliente/Condomínio não preenchido");
+    if (!doc.geral.tecnico) pendencias.push("Técnico responsável não preenchido");
+    if (doc.etapas.length === 0) pendencias.push("Nenhuma etapa cadastrada");
+    if (doc.pontos.length === 0) pendencias.push("Nenhum ponto contratado cadastrado");
+    if (!doc.parecer || doc.parecer.trim() === "") pendencias.push("Parecer técnico vazio");
+
+    if (pendencias.length > 0) {
+        if (!confirm("Atenção, foram encontradas pendências:\n\n- " + pendencias.join("\n- ") + "\n\nDeseja emitir mesmo assim?")) return;
+    } else {
+        if (!confirm("Emitir este documento? Após emitido, o formulário fica bloqueado para edição até ser reaberto. Um backup em JSON será baixado automaticamente.")) return;
+    }
+    const agora = new Date();
+    doc.emissao.emitido = true;
+    doc.emissao.dataEmissao = agora.toLocaleDateString('pt-BR') + " às " + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    doc.emissao.hash = calcularHashDocumento();
+    saveDocumento();
+    exportarRatCompleto();
+    renderListaRats();
+    recalcularTudo();
+}
+function reabrirDocumento() {
+    if (!confirm("Reabrir este documento para edição? O selo de emissão será removido até uma nova emissão.")) return;
+    doc.emissao.emitido = false;
+    doc.emissao.dataEmissao = null;
+    doc.emissao.hash = null;
+    saveDocumento();
+    renderListaRats();
+    recalcularTudo();
+}
+function aplicarTravamento() {
+    const travado = doc.emissao && doc.emissao.emitido;
+    document.getElementById("banner-emitido").style.display = travado ? "flex" : "none";
+    if (travado) {
+        document.getElementById("banner-data-emissao").innerText = doc.emissao.dataEmissao;
+        document.getElementById("banner-hash").innerText = doc.emissao.hash;
+        const hashAtual = calcularHashDocumento();
+        const integro = hashAtual === doc.emissao.hash;
+        document.getElementById("banner-integridade").innerHTML = integro ? "✔ íntegro" : "⚠ ALTERADO APÓS EMISSÃO";
+    }
+    document.querySelectorAll(".no-print input, .no-print select, .no-print textarea, .no-print button").forEach(function (el) {
+        if (el.id === "btn-emitir" || el.closest("#banner-emitido") || el.closest(".export-bar")) return;
+        el.disabled = travado;
+    });
+    document.getElementById("btn-emitir").style.display = travado ? "none" : "block";
+    // A trava de emissão pode ter reabilitado campos que o papel do usuário (viewer/técnico) não deveria liberar — reaplica por cima
+    if (typeof aplicarPermissoesPapel === "function") aplicarPermissoesPapel();
+}
+
+// ============ EXPORT / IMPORT DO RAT COMPLETO (ESTE DOCUMENTO) ============
+function exportarRatCompleto() {
+    const blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    const nomeArquivo = (doc.identificacao.numeroBoletim || "rat_documento").replace(/[^a-zA-Z0-9_-]/g, "_");
+    a.download = nomeArquivo + ".json";
+    a.click();
+}
+function importarRatCompleto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        try {
+            const dados = aplicarCompatibilidade(JSON.parse(e.target.result));
+            if (!dados.etapas) { alert("Arquivo não parece ser um RAT válido."); return; }
+            if (!dados._id) dados._id = uid();
+            doc = dados;
+            localStorage.setItem(CHAVE_DOC_ATIVO, doc._id);
+            saveDocumento();
+            preencherFormulario();
+            renderEtapas();
+            renderPontos();
+            renderListaRats();
+            alert("RAT importado com sucesso e definido como documento ativo!");
+        } catch (err) {
+            alert("Arquivo inválido.");
+        }
+    };
+    reader.readAsText(file);
+}
+
+// ============ EXPORT / IMPORT DE CATÁLOGOS ============
+function exportarCatalogos() {
+    const pacote = { colaboradores: colaboradores, catalogo: catalogo, configBase: configBase };
+    const blob = new Blob([JSON.stringify(pacote, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "fenix_catalogos_backup.json";
+    a.click();
+}
+function importarCatalogos(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        try {
+            const pacote = JSON.parse(e.target.result);
+            if (pacote.colaboradores) { colaboradores = pacote.colaboradores; saveColaboradores(); }
+            if (pacote.catalogo) { catalogo = pacote.catalogo; saveCatalogo(); }
+            if (pacote.configBase) { configBase = pacote.configBase; saveConfigBase(); }
+            renderColaboradores();
+            renderCatalogo();
+            document.getElementById("inp-diaria-minima").value = configBase.diariaMinima;
+            renderEtapas();
+            alert("Catálogos importados com sucesso!");
+        } catch (err) {
+            alert("Arquivo inválido.");
+        }
+    };
+    reader.readAsText(file);
+}
+
+// ============ RESETAR / EXCLUIR ============
+function restaurarPadrao() {
+    if (confirm("Deseja redefinir este documento para o padrão inicial do Condomínio Vilma?")) {
+        const idAtual = doc._id;
+        doc = aplicarCompatibilidade(seedDocumento());
+        doc._id = idAtual;
+        saveDocumento();
+        preencherFormulario();
+        renderEtapas();
+        renderPontos();
+        renderListaRats();
+    }
+}
+function excluirTudo() {
+    if (confirm("Tem certeza que deseja apagar todos os dados deste documento (etapas, informações gerais e parecer)? O cadastro de colaboradores e o catálogo de insumos NÃO serão apagados.")) {
+        const idAtual = doc._id;
+        doc = seedVazio();
+        doc._id = idAtual;
+        doc.identificacao.competencia = competenciaAtual();
+        saveDocumento();
+        preencherFormulario();
+        renderEtapas();
+        renderPontos();
+        renderListaRats();
+    }
+}
+
+// ============ INICIALIZAÇÃO ============
+toggleTipoColaborador();
+preencherFormulario();
+renderColaboradores();
+renderCatalogo();
+atualizarOpcoesModelo();
+renderModelosEtapas();
+renderEtapas();
+renderPontos();
+renderListaRats();
+configurarCanvasAssinatura('tecnico');
+configurarCanvasAssinatura('cliente');
+aplicarPermissoesPapel();
+</script>
+</body>
+</html>
